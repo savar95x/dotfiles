@@ -53,7 +53,7 @@
 
     // MPD (Music)
     "mpd": {
-        "format": "{stateIcon}   <span color='#928374'>{artist} - {title}</span>",
+        "format": "{stateIcon}  <span color='#928374'>{artist} - {title}</span>",
         "format-disconnected": "",
         "format-stopped": "",
         "state-icons": {
