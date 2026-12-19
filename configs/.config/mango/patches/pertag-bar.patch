@@ -1,0 +1,246 @@
+diff --git a/include/mango/dispatch/bind.h b/include/mango/dispatch/bind.h
+index 9366193c..91155890 100644
+--- a/include/mango/dispatch/bind.h
++++ b/include/mango/dispatch/bind.h
+@@ -67,6 +67,8 @@ int32_t toggle_floating(const Arg *arg);
+ int32_t toggle_fullscreen(const Arg *arg);
+ int32_t toggle_maximize_screen(const Arg *arg);
+ int32_t toggle_gaps(const Arg *arg);
++int32_t toggle_bar(const Arg *arg);
++int32_t toggle_monocle_fullscreen(const Arg *arg);
+ int32_t toggle_group_bar(const Arg *arg);
+ int32_t tag_monitor(const Arg *arg);
+ int32_t spawn(const Arg *arg);
+diff --git a/include/mango/manage/monitor.h b/include/mango/manage/monitor.h
+index 0431ac0a..284c7de1 100644
+--- a/include/mango/manage/monitor.h
++++ b/include/mango/manage/monitor.h
+@@ -46,6 +46,7 @@ struct Monitor {
+ 	struct wl_event_source *skip_frame_timeout;
+ 	struct wlr_box m;		  /* monitor area, layout-relative */
+ 	struct wlr_box w;		  /* window area, layout-relative */
++	struct wlr_box layer_w;	  /* output minus exclusive layer zones */
+ 	struct wl_list layers[4]; /* LayerSurface::link */
+ 	uint32_t seltags;
+ 	uint32_t tagset[2];
+@@ -115,6 +116,11 @@ struct Pertag {
+ 	int32_t no_hide[PERTAG_SLOTS];
+ 	int32_t no_render_border[PERTAG_SLOTS];
+ 	int32_t open_as_floating[PERTAG_SLOTS];
++	/* togglebar: windows of the tag ignore exclusive zones and cover a
++	 * bottom-layer bar (dwm pertag showbar) */
++	int32_t hide_bar[PERTAG_SLOTS];
++	/* togglemonoclefullscreen: layout to restore on leaving */
++	const Layout *fs_prev_lt[PERTAG_SLOTS];
+ 	float scroller_default_proportion[PERTAG_SLOTS];
+ 	float scroller_default_proportion_single[PERTAG_SLOTS];
+ 	int32_t scroller_ignore_proportion_single[PERTAG_SLOTS];
+@@ -127,6 +133,7 @@ struct Pertag {
+ };
+ 
+ bool is_special_active(const Monitor *m);
++struct wlr_box monitor_work_area(const Monitor *m);
+ uint32_t get_mon_curtag(const Monitor *m);
+ bool special_has_clients(const Monitor *m);
+ uint32_t get_monitor_active_tagset(const Monitor *m);
+diff --git a/src/animation/layer.c b/src/animation/layer.c
+index 813c6508..692e5133 100644
+--- a/src/animation/layer.c
++++ b/src/animation/layer.c
+@@ -69,7 +69,7 @@ static struct wlr_box layer_bound_area(LayerSurface *l) {
+ 	if (state->exclusive_zone < 0)
+ 		return l->mon->m;
+ 	if (state->exclusive_zone == 0)
+-		return l->mon->w;
++		return l->mon->layer_w;
+ 
+ 	struct wlr_box box = l->mon->m;
+ 	bool reached = false;
+@@ -196,7 +196,7 @@ void set_layer_dir_animaiton(LayerSurface *l, struct wlr_box *geo) {
+ 						   : usable_area.x + usable_area.width - center_x;
+ 	vertical = center_y > usable_area.y + usable_area.height / 2 ? DOWN : UP;
+ 	vertical_value = vertical == UP
+-						 ? center_y - l->mon->w.y
++						 ? center_y - l->mon->layer_w.y
+ 						 : usable_area.y + usable_area.height - center_y;
+ 	slide_direction = horizontal_value < vertical_value ? horizontal : vertical;
+ 
+diff --git a/src/config/binding_parse.c b/src/config/binding_parse.c
+index 06732c4f..96f21ed1 100644
+--- a/src/config/binding_parse.c
++++ b/src/config/binding_parse.c
+@@ -748,6 +748,10 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
+ 		(*arg).i = atoi(arg_value);
+ 	} else if (strcmp(func_name, "togglegaps") == 0) {
+ 		func = toggle_gaps;
++	} else if (strcmp(func_name, "togglebar") == 0) {
++		func = toggle_bar;
++	} else if (strcmp(func_name, "togglemonoclefullscreen") == 0) {
++		func = toggle_monocle_fullscreen;
+ 	} else if (strcmp(func_name, "togglegroupbar") == 0) {
+ 		func = toggle_group_bar;
+ 	} else if (strcmp(func_name, "chvt") == 0) {
+diff --git a/src/dispatch/bind.c b/src/dispatch/bind.c
+index f95a4122..cc8cd860 100644
+--- a/src/dispatch/bind.c
++++ b/src/dispatch/bind.c
+@@ -1910,6 +1910,63 @@ int32_t toggle_gaps(const Arg *arg) {
+ 	return 0;
+ }
+ 
++/* dwm pertag togglebar: the current tag's windows ignore exclusive layer
++ * zones, so tiled windows cover a bar on the bottom layer. Other tags and
++ * other monitors keep the bar. */
++int32_t toggle_bar(const Arg *arg) {
++	Monitor *m = server.selected_monitor;
++
++	if (!m || !m->pertag || m->isoverview)
++		return 0;
++
++	m->pertag->hide_bar[get_mon_curtag(m)] ^= 1;
++	arrange(m, false, false);
++	printstatus(IPC_WATCH_ARRANGGE);
++	return 0;
++}
++
++/* dwm fullscreen(): enter = remember the layout, switch the tag to monocle
++ * and hide its bar; leave = restore the layout and show the bar. */
++int32_t toggle_monocle_fullscreen(const Arg *arg) {
++	Monitor *m = server.selected_monitor;
++	const Layout *monocle = NULL;
++	uint32_t tag;
++	int32_t i;
++
++	if (!m || !m->pertag || m->isoverview)
++		return 0;
++
++	for (i = 0; i < LENGTH(layouts); i++) {
++		if (strcmp(layouts[i].name, "monocle") == 0) {
++			monocle = &layouts[i];
++			break;
++		}
++	}
++	if (!monocle)
++		return 0;
++
++	tag = get_mon_curtag(m);
++	if (m->pertag->ltidxs[tag] != monocle) {
++		m->pertag->fs_prev_lt[tag] = m->pertag->ltidxs[tag];
++		m->pertag->ltidxs[tag] = monocle;
++		m->pertag->hide_bar[tag] = 1;
++	} else {
++		const Layout *prev = m->pertag->fs_prev_lt[tag];
++		if (!prev || prev == monocle)
++			prev = m->pertag->config_ltidxs[tag] != monocle
++					   ? m->pertag->config_ltidxs[tag]
++					   : &layouts[0];
++		m->pertag->ltidxs[tag] = prev;
++		m->pertag->fs_prev_lt[tag] = NULL;
++		m->pertag->hide_bar[tag] = 0;
++	}
++
++	clear_fullscreen_and_maximized_state(m);
++	arrange(m, false, false);
++	printstatus(IPC_WATCH_ARRANGGE);
++	return 0;
++}
++
+ int32_t toggle_group_bar(const Arg *arg) {
+ 	config.always_show_group_bar ^= 1;
+ 
+diff --git a/src/layout/arrange.c b/src/layout/arrange.c
+index 1aca660a..7a9cf6e0 100644
+--- a/src/layout/arrange.c
++++ b/src/layout/arrange.c
+@@ -1277,6 +1277,8 @@ void tag_gather_reset_slot(Monitor *m, uint32_t tag) {
+ 	tag_slot_set_defaults(m, tag);
+ 	m->pertag->no_hide[tag] = 0;
+ 	m->pertag->no_render_border[tag] = 0;
++	m->pertag->hide_bar[tag] = 0;
++	m->pertag->fs_prev_lt[tag] = NULL;
+ 	m->pertag->open_as_floating[tag] = 0;
+ 	m->pertag->dwindle_root[tag] = NULL;
+ 	m->pertag->scroller_state[tag] = NULL;
+@@ -1299,6 +1301,8 @@ void tag_gather_move_pertag(Monitor *m, uint32_t dst, uint32_t src) {
+ 	m->pertag->mfacts[dst] = m->pertag->mfacts[src];
+ 	m->pertag->no_hide[dst] = m->pertag->no_hide[src];
+ 	m->pertag->no_render_border[dst] = m->pertag->no_render_border[src];
++	m->pertag->hide_bar[dst] = m->pertag->hide_bar[src];
++	m->pertag->fs_prev_lt[dst] = m->pertag->fs_prev_lt[src];
+ 	m->pertag->open_as_floating[dst] = m->pertag->open_as_floating[src];
+ 	m->pertag->scroller_default_proportion[dst] =
+ 		m->pertag->scroller_default_proportion[src];
+@@ -1437,6 +1441,9 @@ void arrange(Monitor *m, bool want_animation, bool from_view) {
+ 		m->sel = client_focus_top(m);
+ 	}
+ 
++	/* per-tag bar: the work area depends on the tag being shown */
++	m->w = monitor_work_area(m);
++
+ 	if (special_handle_empty_view(m, from_view))
+ 		return;
+ 
+diff --git a/src/manage/layer.c b/src/manage/layer.c
+index 586fb6fb..9ab0a432 100644
+--- a/src/manage/layer.c
++++ b/src/manage/layer.c
+@@ -148,8 +148,10 @@ void arrange_layers(Monitor *m) {
+ 		}
+ 	}
+ 
+-	if (!wlr_box_equal(&usable_area, &m->w)) {
+-		m->w = usable_area;
++	m->layer_w = usable_area;
++	struct wlr_box work_area = monitor_work_area(m);
++	if (!wlr_box_equal(&work_area, &m->w)) {
++		m->w = work_area;
+ 		arrange(m, false, false);
+ 	}
+ 
+diff --git a/src/manage/monitor.c b/src/manage/monitor.c
+index e90f11be..ac128173 100644
+--- a/src/manage/monitor.c
++++ b/src/manage/monitor.c
+@@ -50,6 +50,15 @@ bool is_special_active(const Monitor *m) {
+ 	return m && !m->isoverview && (m->tagset[m->seltags] & TAG0_MASK);
+ }
+ 
++/* Window area of the monitor's current tag: the output minus the space
++ * reserved by exclusive layer surfaces, or the whole output when the tag
++ * has its bar hidden. */
++struct wlr_box monitor_work_area(const Monitor *m) {
++	if (m->pertag && !m->isoverview && m->pertag->hide_bar[get_mon_curtag(m)])
++		return m->m;
++	return m->layer_w;
++}
++
+ uint32_t get_mon_curtag(const Monitor *m) {
+ 	if (!m || !m->pertag)
+ 		return 0;
+@@ -234,6 +243,8 @@ void monitor_copy_tag_layout(Monitor *target, const Monitor *source,
+ 	dst->mfacts[tag] = src->mfacts[tag];
+ 	dst->no_hide[tag] = src->no_hide[tag];
+ 	dst->no_render_border[tag] = src->no_render_border[tag];
++	dst->hide_bar[tag] = src->hide_bar[tag];
++	dst->fs_prev_lt[tag] = src->fs_prev_lt[tag];
+ 	dst->open_as_floating[tag] = src->open_as_floating[tag];
+ 	dst->scroller_default_proportion[tag] =
+ 		src->scroller_default_proportion[tag];
+@@ -1131,7 +1142,7 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
+ 		wlr_output_layout_remove(server.output_layout, m->wlr_output);
+ 
+ 		monitor_close(m);
+-		m->m = m->w = (struct wlr_box){0};
++		m->m = m->w = m->layer_w = (struct wlr_box){0};
+ 	}
+ 	/* Insert outputs that need to */
+ 	wl_list_for_each(m, &server.monitors, link) {
+@@ -1166,7 +1177,7 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
+ 		oldy = m->m.y;
+ 		/* Get the effective monitor geometry to use for surfaces */
+ 		wlr_output_layout_get_box(server.output_layout, m->wlr_output, &m->m);
+-		m->w = m->m;
++		m->w = m->layer_w = m->m;
+ 		mon_pos_offsetx = m->m.x - oldx;
+ 		mon_pos_offsety = m->m.y - oldy;
+ 

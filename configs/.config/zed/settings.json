@@ -53,8 +53,8 @@
   "ui_font_size": 15,
   "buffer_font_size": 15,
   "theme": {
-    "mode": "light",
-    "light": "Gruvbox Light Hard",
+    "mode": "system",
+    "light": "Gruvbox Dark Hard",
     "dark": "Gruvbox Dark Hard"
   },
 }
