@@ -1,6 +1,8 @@
 ;; eww.yuck: control center
 ;; pills (toggles) / levels / player
 
+(include "panels.yuck") ; the small panels under the bar
+
 ;; --- State ---
 (deflisten volume :initial "0" "scripts/vol.sh")
 (deflisten brightness :initial "0" "scripts/bright.sh")
@@ -10,7 +12,7 @@
 (deflisten music-title :initial "Music" "scripts/music.sh title")
 (deflisten music_status :initial "stopped" "scripts/music.sh status")
 (deflisten music_art :initial '{"cover":"","back":""}' "scripts/music.sh art")
-(defpoll music_pos :interval "1s" :initial '{"now":"0:00","total":"0:00","pct":0}' "scripts/music-pos.sh")
+(deflisten music_pos :initial '{"now":"0:00","total":"0:00","pct":0}' "scripts/music-pos.sh")
 (defpoll mic_muted :interval "2s" :initial false "pamixer --default-source --get-mute || true")
 (defpoll mic_volume :interval "2s" :initial 0 "pamixer --default-source --get-volume || true")
 (defvar drawer "none") ; "none", "mic" or "colours": which extra card is open
@@ -19,10 +21,8 @@
 (defvar subject "wifi") ; whose page it is: "wifi" or "bluetooth"
 (defvar wifi_busy "") ; the network being connected to
 (defvar bluetooth_busy "") ; the device being connected or disconnected
-(defpoll bluetooth :interval "2s" :run-while {page != "home" && subject == "bluetooth"} :initial '{"on":true,"devices":[]}' "scripts/bluetooth-page.py list")
-(defpoll wifi :interval "2s" :run-while {page != "home" && subject == "wifi"} :initial '{"on":true,"scanning":false,"networks":[]}' "scripts/wifi-page.py list")
-(defvar notifs_open false) ; the older notifications are unfolded
-(defpoll notifs :interval "2s" :initial "[]" "scripts/notifs.sh list")
+(defpoll bluetooth :interval "2s" :run-while {panel == "bluetooth" || (page != "home" && subject == "bluetooth")} :initial '{"on":true,"devices":[]}' "scripts/bluetooth-page.py list")
+(defpoll wifi :interval "2s" :run-while {panel == "wifi" || (page != "home" && subject == "wifi")} :initial '{"on":true,"scanning":false,"networks":[]}' "scripts/wifi-page.py list")
 
 
 
@@ -52,7 +52,7 @@
     (eventbox :onclick "scripts/control_center close &" (box)))
 
 ;; --- Layout ---
-;; player / wifi + bluetooth / mic + colour / (drawer) / sound / display / notifications
+;; player / wifi + bluetooth / mic + colour / (drawer) / sound / display
 ;; The drawer holds what is only needed now and then. The arrows on mic and colour open it.
 (defwidget control_center []
     (box :orientation "v" :space-evenly false
@@ -64,14 +64,16 @@
                 (box :orientation "h" :space-evenly true :spacing 14
                     (box :class "home ${page == 'home' || subject == 'wifi' ? 'shown' : ''}"
                          :visible {page == "home" || page == "leaving" || subject == "wifi"}
-                        (page_card :name "wifi" :hue "accent" :icon "" :label "Wifi" :now wifi-name :power {wifi.on} :tui "impala"))
+                        (page_card :name "wifi" :hue "accent" :icon "" :label "Wifi" :now wifi-name
+                                   :below {!wifi.on ? "Off" : arraylength(wifi.networks) == 0 ? "Not connected" : arraylength(wifi.networks) == 1 ? "1 network nearby" : "${arraylength(wifi.networks)} networks nearby"} :tui "impala"))
                     (box :class "home ${page == 'home' || subject == 'bluetooth' ? 'shown' : ''}"
                          :visible {page == "home" || page == "leaving" || subject == "bluetooth"}
-                        (page_card :name "bluetooth" :hue "accent" :icon "" :label "Bluetooth" :now bluetooth-name :power {bluetooth.on} :tui "bluetui")))
+                        (page_card :name "bluetooth" :hue "accent" :icon "" :label "Bluetooth" :now bluetooth-name
+                                   :below {!bluetooth.on ? "Off" : arraylength(bluetooth.devices) == 0 ? "Not connected" : arraylength(bluetooth.devices) == 1 ? "1 paired device" : "${arraylength(bluetooth.devices)} paired devices"} :tui "bluetui")))
                 (revealer :transition "slideup" :duration "110ms" :reveal {(page == "open" || page == "returning") && subject == "wifi"}
-                    (wifi_page))
+                    (wifi_page :shown {page == "open"}))
                 (revealer :transition "slideup" :duration "110ms" :reveal {(page == "open" || page == "returning") && subject == "bluetooth"}
-                    (bluetooth_page))
+                    (bluetooth_page :shown {page == "open"}))
                 (revealer :transition "slideup" :duration "110ms" :reveal {page == "home" || page == "leaving"}
                     (box :class "home rest ${page == 'home' ? 'shown' : ''}" :orientation "v" :space-evenly false :spacing 14
                     ;; no spacing here: an open drawer joins its card. "slideup" is the GTK name for
@@ -81,8 +83,8 @@
                             (entry_more :name "mic" :hue "alert" :icon "${mic_muted ? '' : ''}" :label "Mic" :detail {mic_muted ? 'Muted' : 'On'} :on mic_muted
                                         :tip "Input level"
                                         :cmd "pamixer --default-source -t; eww update mic_muted=$(pamixer --default-source --get-mute)")
-                            (entry_more :name "colours" :hue "accent" :icon "" :label "Colour" :detail {colours.last == "" ? "Pick one" : colours.last} :on false
-                                        :tip "Recent colours"
+                            (entry_more :name "colours" :hue "accent" :icon "" :label "Color" :detail {colours.last == "" ? "Pick one" : colours.last} :on false
+                                        :tip "Recent colors"
                                         :cmd "(scripts/control_center close; scripts/pick.sh) &"))
                         (revealer :transition "slideup" :duration "110ms" :reveal {drawer == "mic"}
                             (tray :side "left" :shown {drawer == "mic"}
@@ -90,20 +92,20 @@
                         (revealer :transition "slideup" :duration "110ms" :reveal {drawer == "colours"}
                             (tray :side "right" :shown {drawer == "colours"} (palette))))
                     (level :icon "" :label "Sound" :value volume :max 141 :onchange "pamixer --set-volume {} --allow-boost --set-limit 140")
-                    (box :orientation "v" :space-evenly false
-                        (level :icon "" :label "Display" :value brightness :max 101 :onchange "light -S {}")
-                        (revealer :transition "slidedown" :duration "110ms" :reveal {arraylength(notifs) > 0}
-                            (box :class "drawer" (history))))))))
+                    (level :icon "" :label "Display" :value brightness :max 101 :onchange "light -S {}")))))
         ;; TEMP switch
         (button :class "temp-switch" :halign "end" :onclick "$HOME/.config/eww/scripts/switch_panel.sh &" "Try tabs")
         (eventbox :vexpand true :onclick "scripts/control_center close &" (box))))
 
 ;; --- Widgets ---
-;; a card that is also the top of its page once open. Right-click opens the terminal app.
-;; Bluetooth sits on the right, so its icon has to change places: it fades across (.across).
-(defwidget page_card [name hue icon label now power tui]
+;; A card that is also the top of its page once open: there it is a heading that counts
+;; the rows below, and what is connected is the first of them. The arrow is a button of its own, as on mic and colour.
+;; Right-click opens the terminal app for more.
+;; What changes fades across (.across): the line under the name, and for Bluetooth, which sits on
+;; the right and has to change places, all of it.
+(defwidget page_card [name hue icon label now below tui]
     (box :class "card more ${subject == name && (page == 'open' || page == 'returning') ? 'page-head' : ''}" :orientation "h" :space-evenly false
-        (button :class "entry ${hue} ${now != 'Off' ? 'on' : ''}" :hexpand true
+        (button :class "entry ${hue} ${now =~ '^(Off|Not connected)$' ? '' : 'on'}" :hexpand true
                 :onclick "scripts/page.sh ${page == 'home' ? 'open' : 'close'} ${name} &"
                 :onrightclick "st -c 'floating' -g 80x20 -e ${tui} &"
             (box :class "across ${name == 'bluetooth' && subject == name && (page == 'leaving' || page == 'returning') ? 'away' : ''}"
@@ -111,15 +113,16 @@
                 (label :class "glyph" :valign "center" :text icon)
                 (box :orientation "v" :space-evenly false :valign "center" :spacing 1
                     (label :class "entry-label" :halign "start" :text label)
-                    (label :class "entry-detail" :halign "start" :limit-width {page == "open" ? 30 : 14}
-                           :text {page == "home" || page == "leaving" || now != "Off" ? now : power ? "Not connected" : "Off"}))))
+                    (label :class "entry-detail across ${name != 'bluetooth' && subject == name && (page == 'leaving' || page == 'returning') ? 'away' : ''}"
+                           :halign "start" :limit-width {page == "open" ? 26 : 14}
+                           :text {page == "home" || page == "leaving" ? now : below}))))
         (box :visible {subject == name && (page == "open" || page == "returning")}
-            (button :class "arrow open" :valign "center" :tooltip "Back" :onclick "scripts/page.sh close &"
+            (button :class "arrow open" :valign "center" :onclick "scripts/page.sh close &"
                 (label :class "glyph" :text "")))))
 
-;; networks as rows, then the two things that act on all of them
-(defwidget wifi_page []
-    (box :class "page ${page == 'open' ? 'shown' : ''}" :orientation "v" :space-evenly false
+;; networks as rows, the one in use first, then the two things that act on all of them
+(defwidget wifi_page [shown]
+    (box :class "page ${shown ? 'shown' : ''}" :orientation "v" :space-evenly false
         (label :class "page-empty" :visible {arraylength(wifi.networks) == 0}
                :text {!wifi.on ? "Wifi is off" : wifi.scanning ? "Looking for networks…" : "No networks found"})
         ;; five rows of 60, then it scrolls
@@ -140,16 +143,16 @@
                                     (label :class "net-name" :halign "start" :limit-width 26 :text {n.name})
                                     (label :class "net-detail" :halign "start" :text {wifi_busy == n.path ? "Connecting…" : n.detail}))))
                         (box :visible {n.current}
-                            (button :class "act" :valign "center" :onclick "scripts/wifi-page.py disconnect &" "Disconnect"))))))
+                            (button :class "act quiet" :valign "center" :onclick "scripts/wifi-page.py disconnect &" "Disconnect"))))))
         (box :class "page-foot" :orientation "h" :space-evenly true :spacing 14
             (button :class "act" :visible {wifi.on} :onclick "scripts/wifi-page.py scan &" {wifi.scanning ? "Scanning…" : "Scan again"})
             (button :class "act" :onclick "scripts/wifi-page.py power &" {wifi.on ? "Turn off" : "Turn on"}))))
 
 ;; paired devices as rows; pairing a new one happens in bluetui
-(defwidget bluetooth_page []
-    (box :class "page ${page == 'open' ? 'shown' : ''}" :orientation "v" :space-evenly false
+(defwidget bluetooth_page [shown]
+    (box :class "page ${shown ? 'shown' : ''}" :orientation "v" :space-evenly false
         (label :class "page-empty" :visible {arraylength(bluetooth.devices) == 0}
-               :text {bluetooth.on ? "No paired devices" : "Bluetooth is off"})
+               :text {!bluetooth.on ? "Bluetooth is off" : "No paired devices"})
         (scroll :vscroll {arraylength(bluetooth.devices) > 5} :hscroll false
                 :height {arraylength(bluetooth.devices) > 4 ? 300 : arraylength(bluetooth.devices) > 0 ? arraylength(bluetooth.devices) * 60 : 1}
             (box :orientation "v" :space-evenly false
@@ -164,7 +167,7 @@
                                     (label :class "net-detail" :halign "start"
                                            :text {bluetooth_busy != d.path ? d.detail : d.current ? "Disconnecting…" : "Connecting…"}))))
                         (box :visible {d.current}
-                            (button :class "act" :valign "center" :onclick "scripts/bluetooth-page.py disconnect ${d.path} &" "Disconnect"))))))
+                            (button :class "act quiet" :valign "center" :onclick "scripts/bluetooth-page.py disconnect ${d.path} &" "Disconnect"))))))
         (box :class "page-foot" :orientation "h" :space-evenly true :spacing 14
             (button :class "act" :visible {bluetooth.on} :onclick "(scripts/control_center close; st -c 'floating' -g 80x20 -e bluetui) &" "Pair a device")
             (button :class "act" :onclick "scripts/bluetooth-page.py power &" {bluetooth.on ? "Turn off" : "Turn on"}))))
@@ -239,39 +242,3 @@
                 (button :class "ctl main" :valign "center" :onclick "mpc toggle"
                     (label :class "glyph" :text "${music_status == 'playing' ? '' : ''}"))
                 (button :class "ctl next" :valign "center" :onclick "mpc next" (label :class "glyph" :text ""))))))
-
-;; one message; only the cross removes it (hover for the full text)
-(defwidget message [n]
-    (eventbox :class "notif" :tooltip "${n.summary}${n.body != '' ? ': ' : ''}${n.body}"
-        (box :class "notif-row" :orientation "h" :space-evenly false :spacing 14
-            (box :class "notif-icon" :valign "center"
-                 :style {n.icon == "" ? "" : "background-image: url('${n.icon}'); ${matches(n.icon, '[.]svg$') ? 'background-size: 16px; background-repeat: no-repeat;' : ''}"}
-                (label :class "glyph" :hexpand true :text {n.icon == "" ? "" : ""}))
-            (box :orientation "v" :space-evenly false :spacing 1 :valign "center" :hexpand true
-                (box :orientation "h" :space-evenly false :spacing 8
-                    (label :class "notif-title" :halign "start" :limit-width 34 :text {n.summary})
-                    (box :class "dot" :valign "center" :visible {n.urgent}))
-                (label :class "notif-body" :halign "start" :limit-width 40 :visible {n.body != ""} :text {n.body}))
-            (button :class "cross" :valign "center" :tooltip "Remove" :onclick "scripts/notifs.sh hide ${n.id} &"
-                (label :class "glyph" :text "")))))
-
-;; the newest message; the arrow unfolds the older ones
-(defwidget history []
-    (box :class "card history" :orientation "v" :space-evenly false
-        (box :class "history-head" :orientation "h" :space-evenly false :spacing 8
-            (label :class "heading" :text "Notifications")
-            (label :class "count" :halign "start" :hexpand true :text {arraylength(notifs) > 1 ? arraylength(notifs) : ""})
-            (box :visible {notifs_open && arraylength(notifs) > 1}
-                (button :class "clear" :onclick "scripts/notifs.sh clear &" "Clear all"))
-            (box ; always there, only see-through: shown late, GTK did not always draw it
-                (button :class "arrow fold ${notifs_open ? 'open' : ''} ${arraylength(notifs) > 1 ? '' : 'none'}" :tooltip {arraylength(notifs) < 2 ? "" : notifs_open ? "Show less" : "Show all"}
-                        :onclick {arraylength(notifs) > 1 ? "${EWW_CMD} update notifs_open=${!notifs_open}" : "true"}
-                (label :class "glyph" :text {notifs_open ? "" : ""}))))
-        (box :orientation "v" :space-evenly false
-            (for n in {jq(notifs, ".[:1]")} (message :n n)))
-        (revealer :transition "slideup" :duration "110ms" :reveal {notifs_open && arraylength(notifs) > 1}
-            ;; three more rows of 56, then it scrolls
-            (scroll :vscroll {arraylength(notifs) > 4} :hscroll false
-                    :height {arraylength(notifs) > 3 ? 168 : arraylength(notifs) > 1 ? (arraylength(notifs) - 1) * 56 : 1}
-                (box :class "older" :orientation "v" :space-evenly false
-                    (for n in {jq(notifs, ".[1:]")} (message :n n)))))))

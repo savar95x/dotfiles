@@ -11,7 +11,7 @@ mmsg watch all-monitors 2>/dev/null | jq --unbuffered -rc '
     # Sum client_count across all currently active tags on this monitor
     ([ $mon.tags[]? | select(.is_active == true) | .client_count ] | add // 0) as $n |
 
-    # Map symbol to desired format (Monospace symbols + Inter numbers)
+    # Map symbol to desired format (Monospace symbols + Geist numbers)
     (
         if $sym == "T" then "<tt>[ ]=</tt>"
         elif $sym == "S" then

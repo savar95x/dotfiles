@@ -7,18 +7,23 @@ $line: #302e2c;
 $fg: #ebdbb2;
 $muted: #a89984;
 $pane: #1c1c1c;      // cards
-$pane-lit: #252525;  // hovered
 $tile: #2c2c2c;      // icon tiles
 $well: #0e0e0e;      // slider troughs, empty swatches
 $shadow: 0 3px 4px -1px rgba(0, 0, 0, 0.4); // falls downwards only, so it never draws a seam
 $ink: #1c1c1c;  // text on a coloured fill
 
 // Cream is the main colour (text, slider fill). Blue is the one accent, for connections.
-// A muted mic is the reverse of a button: light tile, red icon.
+// A muted mic gets a soft red tile with a red icon.
 $fill: #cdbb95;
 $accent: #7daea3;
 $alert: #d57b76;
-$alert-ink: #8f2f2b; // the same red, dark enough to read on cream
+
+// Hover and press: one and two small steps lighter than whatever is underneath, everywhere.
+// $over and $down go on something without a background of its own, the functions on a surface.
+$over: rgba($fg, 0.05);
+$down: rgba($fg, 0.1);
+@function over($surface) { @return mix($fg, $surface, 5%); }
+@function down($surface) { @return mix($fg, $surface, 10%); }
 
 * { font-family: "geist"; font-size: 14px; }
 button { all: unset; }
@@ -77,7 +82,6 @@ button { all: unset; }
   min-height: 40px;
   border-radius: 4px;
   .glyph { font-size: 15px; color: rgba($fg, 0.8); }
-  &:hover { background-color: rgba($fg, 0.1); }
   &.main { min-width: 48px; min-height: 48px; .glyph { font-size: 21px; color: $fg; } }
 }
 
@@ -97,17 +101,16 @@ button { all: unset; }
   .entry-detail { font-size: 12px; color: $muted; }
 }
 .entry.on .glyph { background-color: $accent; color: $ink; }
-.entry.alert.on .glyph { background-color: $fill; color: $alert-ink; }
+.entry.alert.on .glyph { background-color: mix($alert, $pane, 28%); color: lighten($alert, 4%); }
 
 .card { background-image: linear-gradient(160deg, rgba($fg, 0.045), rgba($fg, 0) 65%); }
-.more .entry { padding-right: 0; background-image: none; background-color: transparent; box-shadow: none; border-radius: 5px 0 0 5px; }
+.more .entry { padding-right: 0; background-image: none; background-color: transparent; box-shadow: none; border-radius: 5px; }
 .arrow {
   min-width: 32px;
   min-height: 40px;
   margin: 0 10px 0 6px;
   border-radius: 4px;
   .glyph { font-size: 11px; color: $muted; }
-  &:hover { background-color: $pane-lit; }
   &.open .glyph { color: $fg; }
 }
 
@@ -126,8 +129,6 @@ button { all: unset; }
 }
 .level-glyph { font-size: 13px; margin-left: 11px; color: $ink; &.bare { color: $muted; } }
 
-.drawer { margin-top: 14px; } // same as the gap between cards
-
 // --- Drawers: open card, neck and tray are one lighter shape ---
 $open: #242424;
 .more.open {
@@ -135,7 +136,6 @@ $open: #242424;
   background-image: none;
   box-shadow: none;
   border-radius: 5px 5px 0 0;
-  .entry { border-radius: 5px 0 0 0; }
   .entry:not(.on) .glyph { background-color: #343434; }
 }
 .neck { min-height: 14px; background-color: $open; }
@@ -153,7 +153,6 @@ $open: #242424;
   &.left { border-radius: 0 5px 5px 5px; }
   &.right { border-radius: 5px 0 5px 5px; }
 }
-.drawer { margin-top: 14px; } // the notification section, same gap as between cards
 
 // The space opens first (the revealer), the whole shape fades in over it. Nothing is
 // ever seen half cut off.
@@ -168,46 +167,6 @@ $open: #242424;
   background-color: $well;
   &:hover { box-shadow: inset 0 0 0 2px rgba($fg, 0.8); }
 }
-
-// --- Notifications ---
-// One card like Sound and Display. No icon tiles and no colour in here: those belong to
-// the buttons above. An urgent message gets a small red dot.
-.history { padding: 14px 20px 8px 20px; }
-.history-head { min-height: 26px; }
-.heading { font-weight: 600; }
-.count { font-size: 13px; color: $muted; }
-.clear {
-  label { font-size: 12px; color: $muted; }
-  &:hover label { color: $fg; }
-}
-.arrow.fold { min-width: 28px; min-height: 26px; margin: 0 -8px 0 0; background-color: transparent; border-radius: 4px; .glyph { font-size: 11px; color: $muted; } &:hover { background-color: $pane-lit; } &.none { opacity: 0; } }
-// the row carries the size: the hover area around it (.notif) ignores padding
-.notif-row { min-height: 56px; }
-.older .notif-row { min-height: 55px; border-top: 1px solid rgba($fg, 0.06); }
-.notif-icon {
-  min-width: 20px;
-  min-height: 20px;
-  border-radius: 3px;
-  background-size: cover;
-  background-position: center;
-  opacity: 0.75;
-  .glyph { font-size: 14px; color: $muted; }
-}
-.notif-title { font-size: 13px; font-weight: 500; }
-.notif-body { font-size: 12px; color: $muted; }
-.dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: $alert; }
-
-// hidden until the pointer is on the row, and only the cross itself reacts as a button
-.cross {
-  min-width: 30px;
-  min-height: 30px;
-  border-radius: 4px;
-  transition: background-color 110ms ease-out;
-  .glyph { font-size: 12px; color: transparent; }
-}
-.notif:hover .cross .glyph { color: $muted; }
-.notif .cross:hover { background-color: rgba($alert, 0.18); .glyph { color: $alert; } }
-.notif .cross:active { background-color: rgba($alert, 0.32); transition: none; }
 
 scrolledwindow, viewport { background-color: transparent; }
 scrollbar { all: unset; }
@@ -226,14 +185,13 @@ $out: 110ms ease-out;
   transition-duration: 30ms;
 }
 
-.entry:hover { background-color: $pane-lit; }
-.entry:hover .glyph { background-color: rgba($fg, 0.18); }
-.entry.on:hover .glyph { background-color: lighten($accent, 6%); color: $ink; }
-.entry.alert.on:hover .glyph { background-color: lighten($fill, 7%); color: $alert-ink; }
-.entry:active, .arrow:active { background-color: rgba(0, 0, 0, 0.2); transition: none; }
+.entry:hover, .arrow:hover, .ctl:hover { background-color: $over; }
+.entry:active, .arrow:active, .ctl:active { background-color: $down; transition: none; }
+// the icon's tile goes along, or it would sink into the card
+.entry:not(.on):hover .glyph { background-color: over($tile); }
+.entry:not(.on):active .glyph { background-color: down($tile); }
 
 .arrow:hover .glyph, .ctl:hover .glyph { color: $fg; }
-.ctl:active { background-color: rgba($fg, 0.2); transition: none; }
 .bar scale:hover highlight { background-color: lighten($fill, 7%); }
 
 
@@ -249,12 +207,6 @@ $out: 110ms ease-out;
   &:hover label { color: $fg; }
 }
 
-// must come last: beats the general hover and press colours on an open card
-.more.open .entry, .more.open .entry:hover, .more.open .entry:active,
-.more.open .arrow { background-color: transparent; }
-.more.open .arrow:hover { background-color: #323232; }
-.more.open .arrow:active { background-color: #1c1c1c; }
-
 // --- Wifi and Bluetooth pages: the card, grown ---
 // Fades out first (60ms), then the space moves, then the new content fades in.
 .home, .page { opacity: 0; transition: opacity 60ms ease-out; }
@@ -265,7 +217,7 @@ $out: 110ms ease-out;
 .across.away { opacity: 0; transition: opacity 60ms ease-out; }
 
 .page-head { border-radius: 5px 5px 0 0; box-shadow: none; background-image: none; }
-.page-head .entry { border-radius: 5px 0 0 0; }
+.page-head .entry { border-radius: 5px 5px 0 0; }
 .page {
   background-color: $pane;
   border-radius: 0 0 5px 5px;
@@ -274,10 +226,10 @@ $out: 110ms ease-out;
 }
 .page-empty { color: $muted; font-size: 13px; min-height: 60px; }
 
-.net { min-height: 59px; border-top: 1px solid rgba($fg, 0.06); margin: 0; padding-right: 20px; }
+.net { min-height: 59px; border-top: 1px solid rgba($fg, 0.06); margin: 0; padding-right: 8px; } // 8 + 12 in the button: its text ends at 20
 .net-main { padding: 0 18px; min-height: 59px; transition: background-color $out; }
-.net:not(.current) { padding-right: 0; .net-main:hover { background-color: $pane-lit; transition-duration: 30ms; } }
-.net-main:active { background-color: rgba(0, 0, 0, 0.2); transition: none; }
+.net:not(.current) { padding-right: 0; .net-main:hover { background-color: $over; transition-duration: 30ms; } }
+.net:not(.current) .net-main:active { background-color: $down; transition: none; }
 .net-name { font-size: 13px; font-weight: 600; }
 .net-detail { font-size: 12px; color: $muted; }
 
@@ -299,6 +251,17 @@ $out: 110ms ease-out;
   background-color: $tile;
   transition: background-color $out;
   label { font-size: 12px; font-weight: 500; }
-  &:hover { background-color: #383838; transition-duration: 30ms; }
-  &:active { background-color: $well; transition: none; }
+  &:hover { background-color: over($tile); transition-duration: 30ms; }
+  &:active { background-color: down($tile); transition: none; }
 }
+
+// inside a row: only text until the pointer is on it
+.net .act.quiet {
+  background-color: transparent;
+  label { color: $muted; }
+  &:hover { background-color: $over; label { color: $fg; } }
+  &:active { background-color: $down; }
+}
+
+// The small panels under the bar
+@import "panels";

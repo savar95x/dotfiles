@@ -3,9 +3,10 @@
 INTERFACE="wlan0"
 
 get_wifi() {
-    ssid=$(iwctl station "$INTERFACE" show | grep "Connected network" | cut -d' ' -f19- | sed 's/^[ \t]*//;s/[ \t]*$//')
+    station=$(iwctl station "$INTERFACE" show)
+    ssid=$(echo "$station" | grep "Connected network" | cut -d' ' -f19- | sed 's/^[ \t]*//;s/[ \t]*$//')
     if [ -z "$ssid" ]; then
-        echo "Off"
+        echo "$station" | grep -q "State" && echo "Not connected" || echo "Off"
     else
         echo "$ssid"
     fi

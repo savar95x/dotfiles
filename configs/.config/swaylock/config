@@ -1,0 +1,31 @@
+# Super+Shift+Backspace: a black screen. The ring only shows while you type.
+# Colours and font are the ones in design.md.
+color=000000
+font=Geist
+font-size=15
+indicator-radius=56
+indicator-thickness=7
+line-uses-ring
+separator-color=00000000
+
+# Typing: cream on a dark ring. Red for a removed letter
+inside-color=151515
+ring-color=2c2c2c
+key-hl-color=ebdbb2
+bs-hl-color=d57b76
+text-color=ebdbb2
+
+# Checking the password
+inside-ver-color=151515
+ring-ver-color=7daea3
+text-ver-color=a89984
+
+# Wrong password
+inside-wrong-color=151515
+ring-wrong-color=d57b76
+text-wrong-color=d57b76
+
+# Everything removed
+inside-clear-color=151515
+ring-clear-color=2c2c2c
+text-clear-color=a89984

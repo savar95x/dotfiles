@@ -1,9 +1,14 @@
+// Clicks work the same way everywhere:
+//   left    the main thing (open its panel, play or pause it)
+//   right   its full app or the other option
+//   scroll  change it (tag, song, brightness, volume)
 {
     "layer": "bottom",
     "position": "top",
     "height": 50,
     "spacing": 2,
     "margin-bottom": 0,
+    "reload_style_on_change": true, // so scripts/active.sh can light up the icon of an open panel
     
     "modules-left": [
         "mango/workspaces",
@@ -13,10 +18,10 @@
     ],
     "modules-center": [],
     "modules-right": [
+        //"custom/audio",
         "mpd",
         "bluetooth",
-        "image#battery",
-        "battery",
+        "group/power",
         "network",
         "custom/controlpanel",
         "clock"
@@ -28,7 +33,13 @@
         "disable-scroll": true,
         "all-outputs": false,
         "hide-empty": true,
-        "on-click": "activate"
+        "overview-label": "Overview",
+        "on-click": "activate",
+        "on-click-right": "toggle", // show that tag next to the current one
+        // One tag per swipe, only through tags with windows, like SUPER + scroll
+        "smooth-scrolling-threshold": 0.9,
+        "on-scroll-up": "~/.config/waybar/scripts/scroll-once.sh mmsg dispatch viewtoleft_have_client",
+        "on-scroll-down": "~/.config/waybar/scripts/scroll-once.sh mmsg dispatch viewtoright_have_client"
     },
 
     "mango/layout": {
@@ -38,47 +49,75 @@
         "format-M": "[M]"
     },
 
+    "custom/audio": {
+        "format": "{}",
+        "return-type": "json",
+        "exec": "waybar-module-music"
+    },
+
     "custom/mango-layout": {
         "exec": "~/.config/waybar/scripts/mango-layout.sh",
         "return-type": "json",
-        "format": "<span font='Inter 15px'>{}</span>",
-        "on-click": "mmsg dispatch switch_layout"
+        "format": "<span font='Geist 16px'>{}</span>",
+        "on-click": "mmsg dispatch switch_layout",
+        "on-click-right": "mmsg dispatch setlayout,tile" // straight back to normal
     },
 
     // Active Window
     "mango/window": {
         "format": "{title}",
-        "max-length": 50
+        "max-length": 50,
+        "on-click": "mmsg dispatch toggleoverview,0"
     },
 
     // MPD (Music)
     "mpd": {
-        "format": "{stateIcon}  <span color='#928374'>{artist} - {title}</span>",
+        "format": "{stateIcon}  <span color='#a89984'>{artist} - {title}</span>",
         "format-disconnected": "",
         "format-stopped": "",
         "state-icons": {
-            "playing": "<span font='material symbols rounded 15px' rise='-2000'>music_note</span>",
-            "paused": "<span font='material symbols rounded 15px' rise='-2000'>pause</span>"
+            "playing": "<span font='material symbols rounded 17px' rise='-2000'>music_note</span>",
+            "paused": "<span font='material symbols rounded 17px' rise='-2000'>pause</span>"
         },
         "max-length": 40,
-        "tooltip-format": "MPD (connected)",
-        "on-click": "mpc toggle"
+        "tooltip-format": "{title}\n<span color='#a89984'>{artist}\n{album}</span>",
+        "on-click": "mpc toggle",
+        "on-click-right": "st -c floating -g 80x16 -e ncmpcpp",
+        // Down for the next song, up for the previous one, one per swipe
+        "smooth-scrolling-threshold": 0.9,
+        "on-scroll-down": "~/.config/waybar/scripts/scroll-once.sh mpc -q next",
+        "on-scroll-up": "~/.config/waybar/scripts/scroll-once.sh mpc -q prev"
     },
 
     // Bluetooth
     "bluetooth": {
         "format": "",
         "format-disabled": "",
-        "format-connected": "<span font='16px'></span>",
-        "format-connected-battery": "<span font='material symbols rounded 16px' rise='-2000'>bluetooth</span>   <span font='14px' color='#928374'>{device_battery_percentage}%</span>",
-        "tooltip-format-connected": "{device_alias}"
+        "format-connected": "<span font='18px'></span>",
+        "format-connected-battery": "<span font='material symbols rounded 18px' rise='-2000'>bluetooth</span>   <span color='#a89984'>{device_battery_percentage}%</span>",
+        "tooltip": false,
+        "on-click": "~/.config/eww/scripts/panel.sh bluetooth",
+        "on-click-right": "st -c floating -g 80x20 -e bluetui"
+    },
+
+    // Battery icon and percentage, grouped so they light up as one
+    "group/power": {
+        "orientation": "horizontal",
+        "modules": ["image#battery", "battery"]
     },
 
     "image#battery": {
         "exec": "~/.config/waybar/scripts/dynamic_battery_icon.sh",
-        "size": 22,
+        "size": 26,
         "interval": 10,
-        "on-click": "~/.local/scripts/sb_battery notify"
+        "signal": 8,
+        "on-click": "~/.config/eww/scripts/panel.sh battery",
+        "tooltip": false,
+        "on-click-right": "foot -e btm --theme gruvbox", // what is using the power
+        // Screen brightness. "bright" only shows the popup here, "light" does the change
+        "smooth-scrolling-threshold": 1.4,
+        "on-scroll-up": "light -A 3; ~/.config/mango/scripts/bright",
+        "on-scroll-down": "light -U 3; ~/.config/mango/scripts/bright"
     },
 
     // Battery
@@ -87,35 +126,52 @@
             "full": 85,
             "critical": 14
         },
-        "format": "<span font='14px' color='#928374'>{capacity}%</span>",
-        "format-charging": "<span font='14px' color='#928374'>{capacity}%</span>",
-        "format-plugged": "   <span color='#928374'>{capacity}%</span>",
-        "format-icons": ["", "", "", "", ""],
-        "on-click": "~/.local/scripts/sb_battery notify"
+        "format": "{capacity}%",
+        // Redraw the icon right away when the charger is plugged in or pulled out
+        "events": {
+            "on-charging": "pkill -RTMIN+8 -x waybar",
+            "on-discharging": "pkill -RTMIN+8 -x waybar"
+        },
+        "on-click": "~/.config/eww/scripts/panel.sh battery",
+        "tooltip": false,
+        "on-click-right": "foot -e btm --theme gruvbox", // what is using the power
+        // Screen brightness. "bright" only shows the popup here, "light" does the change
+        "smooth-scrolling-threshold": 1.4,
+        "on-scroll-up": "light -A 3; ~/.config/mango/scripts/bright",
+        "on-scroll-down": "light -U 3; ~/.config/mango/scripts/bright"
     },
 
     // Wi-Fi
     "network": {
         "interface": "wlan0",
         "interval": 60,
-        "format-wifi": "<span font='16px'>{icon}</span>",
-        "format-disconnected": "",
+        "format-wifi": "<span font='18px'>{icon}</span>",
+        "format-disconnected": "<span font='18px' color='#928374'></span>",
         "format-icons": ["", "", ""],
-        "tooltip-format": "{essid} ({signalStrength}%)",
-        "on-click": "notify-send -i ~/pix/assets/icons/wifi-solid.svg -a scripts --replace-id=12 'Network' \"$(iwctl station wlan0 show | awk -F 'Connected network' '/Connected network/ {print $2}' | xargs)\""
+        "tooltip": false,
+        "on-click": "~/.config/eww/scripts/panel.sh wifi",
+        "on-click-right": "st -c floating -g 80x20 -e impala"
     },
 
     // Control Panel
     "custom/controlpanel": {
-        "format": "<span font='17px'></span>",
+        "format": "<span font='18px'></span>",
         "on-click": "~/.config/eww/scripts/control_center",
+        "on-click-right": "pavucontrol",
+        "on-click-middle": "~/.config/mango/scripts/vol t", // mute
+        // Volume
+        "smooth-scrolling-threshold": 1.4,
+        "on-scroll-up": "~/.config/mango/scripts/vol i 3",
+        "on-scroll-down": "~/.config/mango/scripts/vol d 3",
         "tooltip": false
     },
 
     // Date & Time Combined
     "clock": {
         "interval": 60,
-        "format": "<span color='#928374'>{0:%a %d %b}</span>   <span weight='400'>{0:%I:%M}</span>  <span font='12px'>{0:%p }</span>",
-        "on-click": "~/.local/scripts/datenotif"
+        "format": "<span color='#a89984'>{0:%a %d %b}</span>   {0:%I:%M}  <span font='13px'>{0:%p}</span>",
+        "tooltip": false,
+        "on-click": "~/.config/eww/scripts/panel.sh clock",
+        "on-click-right": "~/.local/scripts/datenotif" // shows the date and copies it
     }
 }

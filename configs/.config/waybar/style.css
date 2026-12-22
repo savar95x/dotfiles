@@ -1,16 +1,21 @@
+/* Lights up the icon of the open panel, see scripts/active.sh */
+@import "active.css";
+
 * {
     border: none;
     border-radius: 0;
     /* Added 'Material Symbols Rounded' to the font stack */
-    font-family: 'Inter', 'Material Symbols Rounded', "Symbols Nerd Font", monospace;
-    font-size: 14px;
+    font-family: 'Geist', 'Material Symbols Rounded', "Symbols Nerd Font", monospace;
+    /* Regular was hard to read at 15px, and 16px looked big next to the terminal */
+    font-size: 15px;
+    font-weight: 500;
     min-height: 0;
     font-feature-settings: "tnum"; /* Prevents layout shift when digits change */
 }
 
 window#waybar {
     background-color: #151515;
-    color: #ddc7a1;
+    color: #ebdbb2;
 }
 
 /* DWM-style Workspaces */
@@ -22,40 +27,52 @@ window#waybar {
 }
 
 #workspaces button {
-    color: #606060;
+    color: #928374;
     background: transparent;
-    padding: 0 8px;
-    margin: 0;
-    border-radius: 0;
-}
-
-/* Hard-hides tags that have no windows */
-#workspaces button.empty {
-}
-
-/* Inverts the background for the selected tag like dwm */
-#workspaces button.active {
-    color: #ddc7a1; 
-    background-color: #151515;
-}
-
-#workspaces button:hover {
-    background-color: #3c3836;
-    color: #ddc7a1;
+    padding: 0 9px;
+    margin: 11px 0;
+    border-radius: 4px;
     box-shadow: none;
     text-shadow: none;
+    transition: background-color 110ms, color 110ms;
+}
+
+#workspaces button.active {
+    color: #ebdbb2;
+}
+
+/* Same hover as the modules below */
+#workspaces button:hover {
+    background-color: #2a2a2a;
+    color: #ebdbb2;
+    transition: background-color 30ms, color 30ms;
+}
+
+/* Something in that tag wants attention */
+#workspaces button.urgent {
+    color: #d57b76;
+}
+
+/* The "Overview" label does nothing on click, so it stays still */
+#workspaces button.overview:hover {
+    background-color: transparent;
 }
 
 /* Layout Mode Indicator */
 #custom-mango-layout {
-    color: #ddc7a1;
+    color: #ebdbb2;
     padding: 0 10px;
+}
+
+/* [ ]= has a bracket only on the left, which brings 3px of its own */
+#custom-mango-layout.T {
+    padding: 0 11px 0 8px;
 }
 
 /* Window Title */
 #window {
-    color: #ddc7a1;
-    padding: 0 12px;
+    color: #ebdbb2;
+    padding: 0 11px;
 }
 
 /* Right Side Modules */
@@ -65,44 +82,74 @@ window#waybar {
 #battery,
 #custom-controlpanel,
 #clock {
-    color: #ddc7a1;
+    color: #ebdbb2;
     padding: 0 10px;
     margin: 0;
 }
 
-/* Shifts 11px tall text down by 1px (from Y=19..29 to Y=20..30) to center inside the Y=19..31 battery */
-#battery,
-#clock,
-#mpd {
-    padding-top: 2px;
+/* Everything that can be clicked lights up on hover, the rest stays still */
+#custom-mango-layout,
+#window,
+#mpd,
+#bluetooth,
+#power,
+#network,
+#custom-controlpanel,
+#clock {
+    margin: 11px 0;
+    border-radius: 4px;
+    transition: background-color 110ms;
 }
 
-/* Tighter gap between the battery SVG and 60% without clipping the terminal pill */
+#custom-mango-layout:hover,
+#window:hover,
+#mpd:hover,
+#bluetooth:hover,
+#power:hover,
+#network:hover,
+#custom-controlpanel:hover,
+#clock:hover {
+    background-color: #2a2a2a;
+    transition: background-color 30ms;
+}
+
+/* The gaps between modules are 24px. The percentage sits closer, it belongs to the icon */
 #battery {
-    padding-left: 8px;
+    color: #a89984;
+    padding-left: 4px;
+    padding-right: 12px;
 }
 
-/* Shifts the 12px-tall Control Panel icon up by 0.5px so its bottom doesn't hang below Y=30 */
-#custom-controlpanel {
-    padding-bottom: 1px;
+/* 12px between what you see and the edge of its hover box, everywhere.
+   These two fill their own space more than the other icons, so they need 2px extra */
+#network {
+    padding: 0 12px;
 }
 
-/* Critical Battery Blinking */
-#battery.critical:not(.charging) {
-    color: #ff5c57;
-    animation-name: blink;
-    animation-duration: 0.5s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
+/* The margin is the same distance to the screen edge as the first tag on the left */
+#clock {
+    padding: 0 11px 0 12px;
+    margin-right: 5px;
+}
+
+/* Low and not plugged in, the icon turns red too */
+#battery.critical.discharging {
+    color: #d57b76;
 }
 
 #image.battery {
-    margin-left: 8px;
+    margin-left: 12px;
 }
 
-@keyframes blink {
-    to {
-        color: #ddc7a1;
-    }
+/* Tooltips look like the cards in the control center */
+tooltip {
+    background-color: #1c1c1c;
+    border: 1px solid #302e2c;
+    border-radius: 5px;
+}
+
+tooltip label {
+    font-size: 14px;
+    color: #ebdbb2;
+    padding: 6px 8px;
 }

@@ -19,7 +19,7 @@ list() {
 
 copy() {
 	printf %s "$1" | wl-copy
-	notify-send -a scripts "Colour copied" "$1" # "scripts" stays out of the history list
+	notify-send -a scripts "Color copied" "$1" # "scripts" stays out of the history list
 }
 
 case "$1" in

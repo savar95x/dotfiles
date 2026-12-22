@@ -1,11 +1,7 @@
 #!/bin/bash
 # Toggle the control center. "control_center close" only closes it.
-# TEMP switch: "tabs" shows the experiment in ~/.config/eww.tabs, anything else this panel
-if [ "$(cat "$HOME/.local/state/eww-panel" 2>/dev/null)" = tabs ] && [ -x "$HOME/.config/eww.tabs/scripts/control_center" ]; then
-	exec "$HOME/.config/eww.tabs/scripts/control_center" "$@"
-fi
-
-pgrep -x eww >/dev/null || eww daemon
+# It also closes the small panels under the bar (panel.sh), so the two never overlap.
+cd "$HOME/.config/eww" || exit
 
 if [ "$XDG_SESSION_TYPE" = "wayland" ]; then # assumes mangowm
 	EWW=eww
@@ -14,10 +10,18 @@ else
 	EWW=eww-x11
 	WINDOWS="control_center_dwm"
 fi
+. scripts/eww.sh
 
-if $EWW active-windows | grep -q "control_center"; then
-	$EWW close $WINDOWS
-elif [ "$1" != "close" ]; then
-	$EWW update notifs_open=false drawer=none page=home
-	$EWW open-many $WINDOWS || notify-send "Eww" "Error launching Eww"
+open="$(open_windows)"
+[ "$open" ] && hide
+
+# TEMP switch: "tabs" shows the experiment in ~/.config/eww.tabs, anything else this panel
+if [ "$(cat "$HOME/.local/state/eww-panel" 2>/dev/null)" = tabs ] && [ -x "$HOME/.config/eww.tabs/scripts/control_center" ]; then
+	exec "$HOME/.config/eww.tabs/scripts/control_center" "$@"
 fi
+
+[ "$1" = close ] && exit
+case "$open" in *control_center*) exit ;; esac
+
+"$HOME/.config/waybar/scripts/active.sh" controlpanel # keep its icon in the bar lit
+show $WINDOWS || { "$HOME/.config/waybar/scripts/active.sh" none; notify-send "Eww" "Error launching Eww"; }

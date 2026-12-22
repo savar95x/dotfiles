@@ -12,40 +12,35 @@ fi
 
 CAPACITY=${CAPACITY:-0}
 
-COLOR="#ddc7a1"
+FILL="#ebdbb2"
+OUTLINE="#7c7265" # dimmer than the fill, so the two stay apart when nearly full
+TRACK="#2c2c2c"
+BACKGROUND="#151515" # same as the bar, cuts the bolt out of the body
+
+# 20px inside the outline. Whole pixels keep the edge crisp, and 2px stay visible when nearly empty.
+# A 1px sliver at the end looks like a glitch, so that counts as full (from 93%).
+FILL_WIDTH=$(( (20 * CAPACITY + 50) / 100 ))
+(( FILL_WIDTH < 2 )) && FILL_WIDTH=2
+(( FILL_WIDTH > 18 )) && FILL_WIDTH=20
+
+# Plugged in: a bolt takes the place of the tip. Low and not plugged in: red (same limit as "critical" in config.jsonc)
 if [[ "$STATUS" == "Charging" || "$STATUS" == "Full" || "$STATUS" == "Not charging" ]]; then
-    COLOR="#a3ae6d"
-elif [ "$CAPACITY" -le 14 ]; then
-    COLOR="#d67b76"
+    END="<path d=\"M22.2 5 L16.6 13.8 H20.2 L19.4 21 L25.4 11.8 H21.6 Z\" fill=\"$FILL\" stroke=\"$BACKGROUND\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\"/>"
+else
+    [ "$CAPACITY" -le 14 ] && FILL="#d57b76" && OUTLINE="$FILL"
+    END="<path d=\"M23 11 a2 2 0 0 1 0 4 Z\" fill=\"$OUTLINE\"/>"
 fi
 
-# Outer body spans x=1 to x=20 (width 19). 
-# Starting fill at x=0 and rounding to whole pixels makes the juice edge 100% crisp.
-ACTUAL_FILL_WIDTH=$(awk -v cap="$CAPACITY" 'BEGIN { 
-    w = 1 + (19 * cap) / 100;
-    if (cap > 0 && w < 3) w = 3;
-    printf "%.0f", w;
-}')
-
+# Drawn at 26x26, so "size" in config.jsonc must be 26 to stay pixel-aligned
 cat <<EOF > /tmp/waybar_battery.svg
-<svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 -24 24 24" shape-rendering="geometricPrecision">
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26">
   <defs>
-    <clipPath id="battery-mask">
-      <rect x="1" y="-18" width="19" height="12" rx="3" ry="3"/>
-    </clipPath>
+    <clipPath id="body"><rect x="1" y="8" width="20" height="10" rx="3"/></clipPath>
   </defs>
-  
-  <!-- 1. Dark Empty Background -->
-  <rect x="1" y="-18" width="19" height="12" rx="3" ry="3" fill="#50494500"/>
-  
-  <!-- 2. Dynamic Fill (Starts at x=0 so clip-path handles left curve seamlessly, no dark gap!) -->
-  <rect x="0" y="-24" width="${ACTUAL_FILL_WIDTH}" height="24" fill="${COLOR}" clip-path="url(#battery-mask)"/>
-  
-  <!-- 3. Crisp Pixel-Aligned Main Body Outline (1.5px stroke centered so outer edge hits exact integer pixels) -->
-  <rect x="1.25" y="-17.75" width="18.5" height="11.5" rx="2.75" ry="2.75" fill="none" stroke="#ddc7a1" stroke-width="1.5"/>
-  
-  <!-- 4. Crisp Terminal Pill -->
-  <path d="M21.5-14.5 h0.5 a1 1 0 0 1 1 1 v3 a1 1 0 0 1 -1 1 h-0.5 Z" fill="#ddc7a1"/>
+  <rect x="0" y="7" width="22" height="12" rx="4" fill="$TRACK"/>
+  <rect x="1" y="8" width="$FILL_WIDTH" height="10" fill="$FILL" clip-path="url(#body)"/>
+  <rect x="0.5" y="7.5" width="21" height="11" rx="3.5" fill="none" stroke="$OUTLINE"/>
+  $END
 </svg>
 EOF
 

@@ -1,46 +1,54 @@
-max-history=30
+# Colours, font and spacing come from design.md
+max-history=5
 sort=-time
 on-button-left=invoke-default-action
 on-button-middle=none
 on-button-right=dismiss
 on-touch=dismiss
-on-notify=none
+on-notify=exec ~/.config/eww/scripts/notifs.sh arrived "$id"
 
-font=sans-serif 10
+font=Geist 15px
 background-color=#202020
-text-color=#bdae93
-width=320
-height=200
-# top,right,bottom,left
-padding=20,20,20,20
+text-color=#ebdbb2
 border-size=1
-outer-margin=0,0,200,0
-border-color=#282828
-border-radius=4
+border-color=#3a3836
+border-radius=5
+width=360
+height=200
+padding=16,20
 icons=1
 max-icon-size=32
 icon-location=left
-format=<span font="monospace 10" weight="200" line-height="1.5"><b>%s</b></span>\n<span font="monospace 10" color="#a89984" line_height="1.2">%b</span>
+format=<span weight="600">%s</span>\n<span font="Geist 13px" color="#a89984">%b</span>
 default-timeout=5000
-anchor=top-center
 layer=top
+
+# Top centre, 8px below the bar. None of the panels reach that far, so nothing overlaps
+anchor=top-center
+margin=6
+# Applies to everything, only on the side something sticks to: 200 lifts the volume popup
+outer-margin=2,0,200,0
+
+[body=""]
+format=<span weight="600">%s</span>
+
+[urgency=critical]
+border-color=#d57b76
 
 [app-name="scripts"]
 default-timeout=2000
 
+# Volume and brightness: a big block that fills up, with an outlined icon in it.
 [app-name="osd"]
 history=0
+on-notify=none
 font=monospace 16
-background-color=#212121ee
 text-color=#ebdbb2
 padding=25,0,0,0
+margin=10
 width=140
 height=180
-progress-color=#7DAEA3cc
-border-size=1
-border-color=#292929
-border-radius=4
-icons=1
+progress-color=#6b9289
 max-icon-size=36
 icon-path=""
 icon-location=top

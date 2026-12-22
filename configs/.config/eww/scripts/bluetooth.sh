@@ -1,16 +1,9 @@
 #!/bin/bash
-dev="$(bluetoothctl devices Connected | cut -d' ' -f3- | sed 's/^[ \t]*//;s/[ \t]*$//')"
-
-if [ "$dev" ]; then
-	echo "$dev"
-else
-	echo "Off"
-fi
 get_bt() {
 	devices="$(bluetoothctl devices Connected | cut -d' ' -f3- | sed 's/^[ \t]*//;s/[ \t]*$//')"
 
     if [ -z "$devices" ]; then
-        echo "Off"
+        bluetoothctl show | grep -q "Powered: yes" && echo "Not connected" || echo "Off"
     else
         echo "$devices" | tr '\n' ',' | sed 's/,$//'
     fi
