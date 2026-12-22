@@ -1,4 +1,4 @@
-max-history=10
+max-history=30
 sort=-time
 on-button-left=invoke-default-action
 on-button-middle=none
@@ -29,6 +29,7 @@ layer=top
 default-timeout=2000
 
 [app-name="osd"]
+history=0
 font=monospace 16
 background-color=#212121ee
 text-color=#ebdbb2

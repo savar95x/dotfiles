@@ -1,27 +1,25 @@
-/**
- *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Colors
- **/
+/* Gruvbox, extra hard. Surfaces are one step above the terminal (#151515); same as eww/eww.scss. */
 
 * {
-    background:     #262626;
-    background-alt: #282B31FF;
-    foreground:     #FBF1C7;
-    selected:       #61AFEFFF;
-    active:         #A3AE6DFF;
-    urgent:         #D67B76FF;
-    
-    black:          #282828;
-    brightgrey:     #535353;
-    darkgrey:       #333333;
-    red:            #cc8480;
-    green:          #8AAC8B;
-    yellow:         #ACA98A;
-    blue:           #9691B3;
-    magenta:        #C49EC4;
-    cyan:           #9EC3C4;
-    white:          #FBF1C7;
+    background:     #1C1C1C;
+    background-alt: #272727;
+    raised:         #353535;
+    line:           #4A4643;
+    foreground:     #EBDBB2;
+    muted:          #A89984;
+    dim:            #7C6F64;
+    selected:       #A89984;
+    active:         #A3AE6D;
+    urgent:         #D57B76;
+
+    black:          #151515;
+    brightgrey:     #7C6F64;
+    darkgrey:       #282828;
+    red:            #D57B76;
+    green:          #A3AE6D;
+    yellow:         #CAA264;
+    blue:           #7DAEA3;
+    magenta:        #CB8E9E;
+    cyan:           #8DAF87;
+    white:          #EBDBB2;
 }

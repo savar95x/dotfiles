@@ -1,12 +1,13 @@
 /*****----- Configuration -----*****/
 configuration {
 	modi:                       "drun,run,filebrowser,window";
-    show-icons:                 false;
+    show-icons:                 false; /* the launcher bind passes -show-icons; plain menus have none */
+    icon-theme:                 "Papirus-Dark";
     display-drun:               "Apps";
     display-run:                "";
     display-filebrowser:        "";
     display-window:             "Clients";
-	drun-display-format:        "{name} [<span weight='light' size='small'><i>({generic})</i></span>]";
+	drun-display-format:        "{name} [<span weight='normal' size='small' foreground='#8F8375'>  {generic}</span>]";
 	window-format:              "{w} · {c} · {t}";
 kb-row-up: "Up,Control+k,Shift+Tab,Shift+ISO_Left_Tab";
 kb-row-down: "Down,Control+j";
@@ -23,300 +24,134 @@ kb-remove-char-back: "BackSpace";
 @import                          "fonts.rasi"
 
 * {
-    border-colour:               var(selected);
-    handle-colour:               var(foreground);
-    background-colour:           var(background);
-    foreground-colour:           var(foreground);
-    alternate-background:        var(background-alt);
-    normal-background:           var(background);
-    normal-foreground:           var(foreground);
-    urgent-background:           var(urgent);
-    urgent-foreground:           var(background);
-    active-background:           var(active);
-    active-foreground:           var(background);
-    selected-normal-background:  var(selected);
-    selected-normal-foreground:  var(background);
-    selected-urgent-background:  var(active);
-    selected-urgent-foreground:  var(background);
-    selected-active-background:  var(urgent);
-    selected-active-foreground:  var(background);
-    alternate-normal-background: var(background);
-    alternate-normal-foreground: var(foreground);
-    alternate-urgent-background: var(urgent);
-    alternate-urgent-foreground: var(background);
-    alternate-active-background: var(active);
-    alternate-active-foreground: var(background);
-    redd: var(red);
-    greenn: var(green);
-    bluee: var(blue);
-    yelloww: var(yellow);
-    magentaa: var(magenta);
-    cyann: var(cyan);
-    whitee: var(white);
-    blackk: var(black);
-    brightgreyy: var(brightgrey);
-    darkgreyy: var(darkgrey);
+    background-color: transparent;
+    text-color:       @foreground;
+    margin:           0;
+    padding:          0;
+    spacing:          0;
 }
 
-/*****----- Main Window -----*****/
 window {
-    /* properties for window widget */
-    transparency:                "real";
-    location:                    center;
-    anchor:                      center;
-    fullscreen:                  false;
-    width:                       500px;
-    x-offset:                    0px;
-//    y-offset:                    0px;
-    y-offset:                    -40px;
-
-    /* properties for all widgets */
-    enabled:                     true;
-    margin:                      0px;
-    padding:                     0px;
-    border:                      7px solid;
-    border-color:                @darkgrey;
-    cursor:                      "default";
-    /* Backgroud Colors */
-    background-color:            @background-colour;
-    /* Backgroud Image */
-    //background-image:          url("/path/to/image.png", none);
-    /* Simple Linear Gradient */
-    //background-image:          linear-gradient(red, orange, pink, purple);
-    /* Directional Linear Gradient */
-    //background-image:          linear-gradient(to bottom, pink, yellow, magenta);
-    /* Angle Linear Gradient */
-    //background-image:          linear-gradient(45, cyan, purple, indigo);
+    transparency:     "real";
+    location:         center;
+    anchor:           center;
+    width:            560px;
+    y-offset:         -40px;
+    border:           1px solid;
+    border-color:     @line;
+    border-radius:    5px;
+    background-color: @background;
 }
 
-/*****----- Main Box -----*****/
 mainbox {
-    enabled:                     true;
-    spacing:                     11px;
-    margin:                      0px;
-    padding:                     35px;
-    border:                      0px solid;
-    border-radius:               0px 0px 0px 0px;
-    border-color:                @border-colour;
-    background-color:            transparent;
-    children:                    [ "inputbar", "message", "listview" ];
+    padding:  14px;
+    spacing:  10px;
+    children: [ "inputbar", "message", "listview" ];
 }
 
-/*****----- Inputbar -----*****/
+message {
+    border: 0;
+}
+
+/* --- Search --- */
 inputbar {
-    enabled:                     true;
-    spacing:                     10px;
-    margin:                      0px;
-    padding:                     0px;
-    border:                      0px solid;
-    border-radius:               0px;
-    border-color:                @border-colour;
-    background-color:            transparent;
-    text-color:                  @foreground-colour;
-    children:                    [ "prompt", "entry" ];
+    padding:          7px;
+    spacing:          12px;
+    border-radius:    5px;
+    background-color: @background-alt;
+    children:         [ "prompt", "entry", "num-filtered-rows" ];
 }
 
 prompt {
-    enabled:                     true;
-    background-color:            inherit;
-    text-color:                  @blackk;
-    background-color: @redd;
-    padding: 11px;
-    border-radius: 1px;
+    padding:          7px 12px;
+    border-radius:    4px;
+    background-color: @muted;
+    text-color:       @background;
+    vertical-align:   0.5;
 }
-textbox-prompt-colon {
-    enabled:                     true;
-    expand:                      false;
-    str:                         "::";
-    background-color:            inherit;
-    text-color:                  inherit;
-}
+
 entry {
-    enabled:                     true;
-    background-color:            inherit;
-    text-color:                  inherit;
-    cursor:                      text;
-    placeholder:                 "Search...";
-    placeholder-color:           @brightgreyy;
-    padding: 12px;
+    placeholder:       "Search";
+    placeholder-color: @dim;
+    cursor:            text;
+    vertical-align:    0.5;
 }
+
 num-filtered-rows {
-    enabled:                     true;
-    expand:                      false;
-    background-color:            inherit;
-    text-color:                  inherit;
-}
-textbox-num-sep {
-    enabled:                     true;
-    expand:                      false;
-    str:                         "/";
-    background-color:            inherit;
-    text-color:                  inherit;
-}
-num-rows {
-    enabled:                     true;
-    expand:                      false;
-    background-color:            inherit;
-    text-color:                  inherit;
-}
-case-indicator {
-    enabled:                     true;
-    background-color:            inherit;
-    text-color:                  inherit;
+    expand:         false;
+    padding:        0 8px 0 0;
+    text-color:     @dim;
+    vertical-align: 0.5;
 }
 
-/*****----- Listview -----*****/
+/* --- Results --- */
 listview {
-    enabled:                     true;
-    columns:                     1;
-    lines:                       5;
-    cycle:                       false;
-    dynamic:                     false;
-    scrollbar:                   false;
-    layout:                      vertical;
-    reverse:                     false;
-    fixed-height:                true;
-    fixed-columns:               true;
-    
-    spacing:                     5px;
-    margin:                      0px;
-    padding:                     0px;
-    border:                      0px solid;
-    border-radius:               0px;
-    border-color:                @border-colour;
-    background-color:            transparent;
-    text-color:                  @foreground-colour;
-    cursor:                      "default";
-}
-scrollbar {
-    handle-width:                5px ;
-    handle-color:                @handle-colour;
-    border-radius:               8px;
-    background-color:            @alternate-background;
+    border:        0;
+    columns:       1;
+    lines:         7;
+    cycle:         false;
+    dynamic:       false;
+    scrollbar:     false;
+    fixed-height:  true;
+    fixed-columns: true;
+    spacing:       2px;
 }
 
-/*****----- Elements -----*****/
 element {
-    enabled:                     true;
-    spacing:                     8px;
-    margin:                      0px;
-    padding:                     11px;
-    border:                      0px solid;
-    border-radius:               0px;
-    border-color:                @border-colour;
-    background-color:            transparent;
-    text-color:                  @foreground-colour;
-    cursor:                      pointer;
+    padding:       9px 12px;
+    spacing:       12px;
+    border-radius: 4px;
+    cursor:        pointer;
 }
-element normal.normal {
-    background-color:            var(normal-background);
-    text-color:                  var(normal-foreground);
-}
-element normal.urgent {
-    background-color:            var(urgent-background);
-    text-color:                  var(urgent-foreground);
-}
-element normal.active {
-    background-color:            var(active-background);
-    text-color:                  var(active-foreground);
-}
-element selected.normal {
-    background-color:            @darkgreyy;
-    text-color:                  @whitee;
-}
-element selected.urgent {
-    background-color:            var(selected-urgent-background);
-    text-color:                  var(selected-urgent-foreground);
-}
-element selected.active {
-    background-color:            var(selected-active-background);
-    text-color:                  var(selected-active-foreground);
-}
-element alternate.normal {
-    background-color:            var(alternate-normal-background);
-    text-color:                  var(alternate-normal-foreground);
-}
-element alternate.urgent {
-    background-color:            var(alternate-urgent-background);
-    text-color:                  var(alternate-urgent-foreground);
-}
-element alternate.active {
-    background-color:            var(alternate-active-background);
-    text-color:                  var(alternate-active-foreground);
-}
+
 element-icon {
-    background-color:            transparent;
-    text-color:                  inherit;
-    size:                        24px;
-    cursor:                      inherit;
+    size:   22px;
+    cursor: inherit;
 }
+
 element-text {
-    background-color:            transparent;
-    text-color:                  inherit;
-    highlight:                   inherit;
-    cursor:                      inherit;
-    vertical-align:              0.5;
-    horizontal-align:            0.0;
+    text-color:     inherit;
+    highlight:      bold #CAA264;
+    vertical-align: 0.5;
+    cursor:         inherit;
 }
 
-/*****----- Mode Switcher -----*****/
-mode-switcher{
-    enabled:                     true;
-    spacing:                     10px;
-    margin:                      0px;
-    padding:                     0px;
-    border:                      0px solid;
-    border-radius:               0px;
-    border-color:                @border-colour;
-    background-color:            transparent;
-    text-color:                  @foreground-colour;
+/* rofi's built-in theme colours each of these states, so set all of them */
+element normal.normal,
+element alternate.normal   { background-color: transparent; text-color: @foreground; }
+element normal.active,
+element alternate.active   { background-color: transparent; text-color: @active; }
+element normal.urgent,
+element alternate.urgent   { background-color: transparent; text-color: @urgent; }
+element selected.normal    { background-color: @raised; text-color: @foreground; }
+element selected.active    { background-color: @raised; text-color: @active; }
+element selected.urgent    { background-color: @raised; text-color: @urgent; }
+
+/* --- Modes, messages, errors --- */
+mode-switcher {
+    spacing: 8px;
 }
+
 button {
-    padding:                     8px;
-    border:                      0px solid;
-    border-radius:               4px;
-    border-color:                @border-colour;
-    background-color:            @alternate-background;
-    text-color:                  inherit;
-    cursor:                      pointer;
+    padding:          8px;
+    border-radius:    4px;
+    background-color: @background-alt;
+    text-color:       @muted;
+    cursor:           pointer;
 }
+
 button selected {
-    background-color:            var(selected-normal-background);
-    text-color:                  var(selected-normal-foreground);
+    background-color: @muted;
+    text-color:       @background;
 }
 
-/*****----- Message -----*****/
-message {
-    enabled:                     true;
-    margin:                      0px;
-    padding:                     0px;
-    border:                      0px solid;
-    border-radius:               0px 0px 0px 0px;
-    border-color:                @border-colour;
-    background-color:            transparent;
-    text-color:                  @foreground-colour;
-}
 textbox {
-    padding:                     8px;
-    border:                      0px solid;
-    border-radius:               4px;
-    border-color:                @border-colour;
-    background-color:            @alternate-background;
-    text-color:                  @foreground-colour;
-    vertical-align:              0.5;
-    horizontal-align:            0.0;
-    highlight:                   none;
-    placeholder-color:           @foreground-colour;
-    blink:                       true;
-    markup:                      true;
-}
-error-message {
-    padding:                     10px;
-    border:                      0px solid;
-    border-radius:               4px;
-    border-color:                @border-colour;
-    background-color:            @background-colour;
-    text-color:                  @foreground-colour;
+    padding:          10px 12px;
+    border-radius:    4px;
+    background-color: @background-alt;
 }
 
-//@import                          "tokyo.rasi"
+error-message {
+    padding:          12px;
+    background-color: @background;
+}

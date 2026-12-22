@@ -1,11 +1,23 @@
 #!/bin/bash
-#pgrep mpd.sh || setsid -f $HOME/.config/dwm/scripts/bar/mpd.sh
-[ "$(pgrep eww)" ] || eww daemon
-[ "$XDG_SESSION_TYPE" = "wayland" ] && # assumes mangowm
-    (
-        m="$(mmsg get all-monitors | jq -r '.monitors[] | select(.active) | .name')" &&
-            #eww open control_center --toggle --screen $m ||
-            eww open-many closer control_center --toggle ||
-            notify-send "Eww" "Error launching Eww"
-        ) ||
-    eww-x11 open control_center_dwm --toggle
+# Toggle the control center. "control_center close" only closes it.
+# TEMP switch: "tabs" shows the experiment in ~/.config/eww.tabs, anything else this panel
+if [ "$(cat "$HOME/.local/state/eww-panel" 2>/dev/null)" = tabs ] && [ -x "$HOME/.config/eww.tabs/scripts/control_center" ]; then
+	exec "$HOME/.config/eww.tabs/scripts/control_center" "$@"
+fi
+
+pgrep -x eww >/dev/null || eww daemon
+
+if [ "$XDG_SESSION_TYPE" = "wayland" ]; then # assumes mangowm
+	EWW=eww
+	WINDOWS="closer control_center"
+else
+	EWW=eww-x11
+	WINDOWS="control_center_dwm"
+fi
+
+if $EWW active-windows | grep -q "control_center"; then
+	$EWW close $WINDOWS
+elif [ "$1" != "close" ]; then
+	$EWW update drawer=none page=home
+	$EWW open-many $WINDOWS || notify-send "Eww" "Error launching Eww"
+fi

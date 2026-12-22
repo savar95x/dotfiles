@@ -28,6 +28,12 @@ My current dwm build and my daily driver. For readme and installation, [visit it
 
 ### Eww
 [Here](https://github.com/savar95x/dotfiles/tree/main/configs/.config/eww)'s the config.  
+The current control center, on mango. The look is described in [design.md](design.md).  
+<div align=center>
+<img width=90% src=.assets/mango/control-center.png />
+</div>
+
+The older one, on dwm.  
 <div align=center>
 <img width=30% src=.assets/dwm/1_3.png />
 </div>

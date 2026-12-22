@@ -1,246 +1,311 @@
-// eww.scss
+// Control center. Surfaces are shared with rofi/colors.rasi, hues with foot.
 
-// Palette
 $bg: #151515;
-$bg2: #191919;
-$bg3: #212121;
-$grey: #303030;
-$grey2: #454545;
+$card: #272727;
+$raised: #333333;
+$line: #302e2c;
 $fg: #ebdbb2;
-$fg2: #D5C7A3;
-$dim: #333333;
-$accent: #a89984; // Beige
-$red: #D57B76;
-$red-dark: #4B3239;
-$blue: #7DAEA3;
-$off-blue: #A1B5ED;
-$blue-dark: #313A38;
-$yellow: #CAA264;
-$yellow-dark: #3A2E1D;
-$active: $blue;
-$active-square: $accent;
-$corner: 4px;
+$muted: #a89984;
+$pane: #1c1c1c;      // cards
+$pane-lit: #252525;  // hovered
+$tile: #2c2c2c;      // icon tiles
+$well: #0e0e0e;      // slider troughs, empty swatches
+$shadow: 0 3px 4px -1px rgba(0, 0, 0, 0.4); // falls downwards only, so it never draws a seam
+$ink: #1c1c1c;  // text on a coloured fill
 
-.closer{
-  background-color: rgba(0, 0, 0, 0.0); 
-}
+$hues: (
+  aqua: #7daea3,
+  purple: #cb8e9e,
+  yellow: #d1a866,
+  green: #a3ae6d,
+  red: #d57b76,
+  beige: #cdbb95
+);
 
-.control_center {
-  border-radius: $corner;
+* { font-family: "geist"; font-size: 14px; }
+button { all: unset; }
+
+.control_center, .control_center_dwm, .closer {
   background-color: transparent;
   color: $fg;
 }
 
-.slate-container {
+// Shape: subtle, like the mango windows (border_radius = 5). 5 panel and cards, 4 whatever sits in a card.
+// Space: 20 inside every edge, 14 between cards and from icon to text.
+.panel {
   background-color: $bg;
-  border: 1px solid $bg3;
+  border: 1px solid $line;
+  border-radius: 5px;
   padding: 20px;
 }
 
-.perform .icon {
-  color: $red;
-  background-color: $red-dark;
+.glyph { font-family: "font awesome 7 free"; font-weight: 900; }
+
+// Solid cards. A trace of light from the top left and a faint edge, nothing more
+.card, .player {
+  background-color: $pane;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba($fg, 0.05), $shadow;
 }
 
-.section-title {
-  color: $dim;
-  font-weight: bold;
-  font-size: 10px;
-  margin-bottom: 10px;
+// --- Player: a very dark blur of the cover behind it ---
+.player {
+  background-size: cover;
+  background-position: center;
+  padding: 20px;
+}
+.cover {
+  min-width: 136px;
+  min-height: 136px;
+  border-radius: 4px;
+  background-color: $raised;
+  background-size: cover;
+  background-position: center;
+  .glyph { font-size: 34px; color: $muted; }
+}
+.title { font-size: 17px; font-weight: 600; }
+.artist { font-size: 13px; color: $muted; margin-top: 3px; }
+
+.seek { margin: 12px 0 6px 0; }
+.seek scale {
+  padding: 5px 0;
+  trough { all: unset; background-color: rgba($fg, 0.15); border-radius: 2px; min-height: 5px; }
+  highlight { all: unset; background-color: $fg; border-radius: 2px; min-height: 5px; }
+  slider { all: unset; min-width: 2px; min-height: 5px; }
 }
 
-// --- BUTTONS ---
-.toggle-btn-wrapper {
-  background-color: $bg3;
-  border-radius: $corner;
-  padding: 12px; // 6+12 = 18
-}
-.btn-toggle {
-  all: unset;
-  padding: 6px; // 6+12 = 18
-  transition: 200ms;
-  font-weight: 400;
-  color: $fg;
-  font-family: "geist";
-}
-.content-btn-toggle {
-  margin-right: 12px;
-}
-.btn-toggle-square {
-  all: unset;
-  background-color: $bg3;
-  border: 0px solid $bg3;
-  transition: 200ms;
-  font-weight: normal;
-  color: $fg;
-  border-radius: $corner;
-  font-family: "geist";
-}
-.btn-toggle-square .icon-alt {
-  font-size: 1rem;
-  color: $accent;
-}
-.btn-toggle-square .label {
-  font-size: 0.775rem;
-  color: $accent;
-}
-.btn-toggle overlay:first-child {
-  margin-right: 1rem;
-}
-.control-section{
-    .labels {
-    }
-    .label1 {
-        font-size: 0.95rem;
-    }.label2 {
-        font-size: 0.725rem;
-        color: $accent;
-    }
+.ctl {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 4px;
+  .glyph { font-size: 15px; color: rgba($fg, 0.8); }
+  &:hover { background-color: rgba($fg, 0.1); }
+  &.main { min-width: 48px; min-height: 48px; .glyph { font-size: 21px; color: $fg; } }
 }
 
-.btn-toggle:hover .carrot {
-  opacity: 1;
+// --- Wifi / Bluetooth / Microphone / Picker: only the icon tile lights up ---
+.entry {
+  padding: 0 18px;
+  min-height: 76px;
+  .glyph {
+    font-size: 15px;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 4px;
+    background-color: $tile;
+    color: $fg;
+  }
+  .entry-label { font-weight: 600; }
+  .entry-detail { font-size: 12px; color: $muted; }
 }
-.icon {
-  font-size: 10px;
-  background: $grey;
-  border-radius: 50%;
-  margin-right: 1rem;
-  min-width: 2.5rem;
-  min-height: 2.5rem;
-  color: $accent;
-  font-family: "font awesome 7 free";
-}
-.icon label, .icon-alt {
-  font-family: "font awesome 7 free";
-  padding: 0.5rem;
-}
-
-.active .icon {
-  background: $active;
-  color: $bg;
+@each $name, $hue in $hues {
+  .entry.#{$name}.on .glyph { background-color: $hue; color: $ink; }
 }
 
-.active-square {
-//  background: $dim;
-  background: $yellow-dark;
-}
-.active-square .icon-alt, .active-square .label {
-//  color: $fg;
-  color: $yellow;
-}
-
-.music-player {
-  //margin-top: 20px;
-}
-
-// --- SLIDERS ---
-.sliders-section {
-    background: $bg3;
-    border-radius: $corner;
-    padding: 10px 18px;
-}
-.slider-box {
-  margin: 8px -12px -4px 0;
+.card { background-image: linear-gradient(160deg, rgba($fg, 0.045), rgba($fg, 0) 65%); }
+.more .entry { padding-right: 0; background-image: none; background-color: transparent; box-shadow: none; border-radius: 5px 0 0 5px; }
+.arrow {
+  min-width: 32px;
+  min-height: 40px;
+  margin: 0 10px 0 6px;
+  border-radius: 4px;
+  .glyph { font-size: 11px; color: $muted; }
+  &:hover { background-color: $pane-lit; }
+  &.open .glyph { color: $fg; }
 }
 
-.slider-label {
-    font-size: 0.775rem;
-    font-weight: normal;
+// --- Levels ---
+.level {
+  padding: 16px 20px 18px 20px;
+  .level-label { font-weight: 600; }
 }
-
-.slider-box {
-    font-family: "geist";
+.bar {
+  scale {
     padding: 0;
-scale {
-  trough {
-    all: unset;
-    background-color: $bg2;
-    border-radius: 10px;
-    min-width: 150px; // Width of the slider
-    padding-left: 9px;
-    min-height: 16px;
-  }
-
-  highlight {
-    all: unset;
-    background-color: $accent;
-    border-radius: 10px;
-    margin-left: -20px;
-  }
-
-  slider { // the knob
-    all: unset;
-    background-color: $fg;
-    border-radius: 10px;
-    min-height: 18px;
-    margin: -0px 0 -0px -20px;
-    box-shadow: 0 0px 2px rgba(0, 0, 0, 0.5);
-    transition: 100ms;
-  }
-
-  slider:active {
-    background-color: $fg2;
+    trough { all: unset; background-color: $well; border-radius: 4px; min-height: 26px; }
+    highlight { all: unset; background-color: map-get($hues, beige); border-radius: 4px; min-height: 26px; }
+    slider { all: unset; min-width: 2px; min-height: 26px; }
   }
 }
+.level-glyph { font-size: 13px; margin-left: 11px; color: $ink; &.bare { color: $muted; } }
+
+.drawer { margin-top: 14px; } // same as the gap between cards
+
+// --- Drawers: open card, neck and tray are one lighter shape ---
+$open: #242424;
+.more.open {
+  background-color: $open;
+  background-image: none;
+  box-shadow: none;
+  border-radius: 5px 5px 0 0;
+  .entry { border-radius: 5px 0 0 0; }
+  .entry:not(.on) .glyph { background-color: #343434; }
+}
+.neck { min-height: 14px; background-color: $open; }
+// 5px like every other corner, but on the inside; 5 + 2 is half the gap between cards
+.fillet {
+  min-width: 5px;
+  min-height: 5px;
+  &.left { margin-right: 2px; background-image: radial-gradient(circle 5px at 100% 0%, rgba($open, 0) 90%, $open 100%); }
+  &.right { margin-left: 2px; background-image: radial-gradient(circle 5px at 0% 0%, rgba($open, 0) 90%, $open 100%); }
+}
+.tray {
+  background-color: $open;
+  box-shadow: $shadow;
+  padding: 20px;
+  &.left { border-radius: 0 5px 5px 5px; }
+  &.right { border-radius: 5px 0 5px 5px; }
+}
+.drawer { margin-top: 14px; } // the notification section, same gap as between cards
+
+// The space opens first (the revealer), the whole shape fades in over it. Nothing is
+// ever seen half cut off.
+.more { transition: background-color 110ms ease-out; }
+.tray-wrap { opacity: 0; transition: opacity 60ms ease-out; }
+.tray-wrap.shown { opacity: 1; transition: opacity 110ms ease-out 50ms; }
+
+// --- Recent colours ---
+.swatch {
+  min-height: 26px; // same as a level's bar
+  border-radius: 4px;
+  background-color: $well;
+  &:hover { box-shadow: inset 0 0 0 2px rgba($fg, 0.8); }
 }
 
-.carrot {
-  opacity: 0;
-  transition: 100ms;
-  font-size: 1rem;
-  color: $accent;
-  background-image: linear-gradient(to right, 
-  rgba(33, 33, 33, 0),
-  $bg3 1.5rem
-  );
-  padding-left: 2rem;
+// --- Notifications ---
+// One card with a heading, like Sound and Display; the messages are rows inside it,
+// parted by hairlines, so they read as a list and not as more buttons.
+.history { padding: 16px 20px 6px 20px; }
+.heading { font-weight: 600; }
+.count { font-size: 13px; color: $muted; }
+.clear {
+  label { font-size: 12px; color: $muted; }
+  &:hover label { color: $fg; }
+}
+// the row carries the size: the hover area around it (.notif) ignores padding
+.notif-row {
+  min-height: 63px;
+  border-top: 1px solid rgba($fg, 0.06);
+}
+.notif-icon {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 4px;
+  background-color: $tile;
+  background-size: cover;
+  background-position: center;
+  .glyph { font-size: 14px; color: $fg; }
+}
+.notif-title { font-size: 13px; font-weight: 600; }
+.notif-body { font-size: 12px; color: $muted; }
+.urgent {
+  .notif-icon { background-color: mix(map-get($hues, red), $pane, 35%); }
+  .notif-title { color: map-get($hues, red); }
 }
 
-image {
-  border-radius: $corner;
+// faint until the pointer is on the row, and only the cross itself reacts as a button
+.cross {
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 4px;
+  transition: background-color 110ms ease-out;
+  .glyph { font-size: 12px; color: rgba($muted, 0.5); }
 }
-.rounded-image {
-  min-width: 96px;
-  min-height: 96px;
-  border-radius: $corner;
-  background-color: $bg2;
+.notif:hover .cross .glyph { color: $muted; }
+.notif .cross:hover { background-color: rgba(map-get($hues, red), 0.18); .glyph { color: map-get($hues, red); } }
+.notif .cross:active { background-color: rgba(map-get($hues, red), 0.32); transition: none; }
+
+scrolledwindow, viewport { background-color: transparent; }
+scrollbar { all: unset; }
+scrollbar slider { all: unset; min-width: 3px; border-radius: 2px; background-color: $line; }
+
+// --- Motion ---
+// Colour and opacity only. GTK3 lays the panel out again for every frame of a
+// moving margin or size, and it shows. Hover lights up at once and fades out.
+$out: 110ms ease-out;
+
+.entry, .arrow, .ctl, scale highlight, .glyph, .clear label {
+  transition: background-color $out, color $out, opacity $out;
+}
+.entry:hover, .arrow:hover, .ctl:hover, scale:hover highlight,
+.entry:hover .glyph, .arrow:hover .glyph, .ctl:hover .glyph {
+  transition-duration: 30ms;
 }
 
-.music-section {
-  padding: 18px;
-  background: $bg3;
-  border-radius: $corner;
-  font-family: "geist";
+.entry:hover { background-color: $pane-lit; }
+.entry:hover .glyph { background-color: rgba($fg, 0.18); }
+@each $name, $hue in $hues {
+  .entry.#{$name}.on:hover .glyph { background-color: lighten($hue, 6%); color: $ink; }
 }
-.forward {
-  color: $grey2;
-}
-.play, .forward {
-  font-family: "font awesome 7 free";
-  font-size: 0.875rem;
-}
-.active-icon {
-  background: none;
-  color: $fg;
-}
-.music-labels {
-  margin-left: 1.25rem;
-  margin-right: 1rem;
-}
-.music-title {
-  font-weight: normal;
-  font-size: 1rem;
-}
-.music-artist {
-  font-weight: 400;
-  color: $accent;
-  font-size: 0.825rem;
+.entry:active, .arrow:active { background-color: rgba(0, 0, 0, 0.2); transition: none; }
+
+.arrow:hover .glyph, .ctl:hover .glyph { color: $fg; }
+.ctl:active { background-color: rgba($fg, 0.2); transition: none; }
+.bar scale:hover highlight { background-color: lighten(map-get($hues, beige), 7%); }
+
+
+// TEMP switch: the button below the panel that swaps layouts
+.temp-switch {
+  margin-top: 8px;
+  padding: 0 12px;
+  min-height: 28px;
+  border-radius: 5px;
+  border: 1px solid $line;
+  background-color: $bg;
+  label { font-size: 12px; color: $muted; }
+  &:hover label { color: $fg; }
 }
 
-.toggle-btn-wrapper, .btn-toggle-square, .music-section, .sliders-section {
-  box-shadow: 0px 0px 4px rgba(0,0,0,0.25);
+// must come last: beats the general hover and press colours on an open card
+.more.open .entry, .more.open .entry:hover, .more.open .entry:active,
+.more.open .arrow { background-color: transparent; }
+.more.open .arrow:hover { background-color: #323232; }
+.more.open .arrow:active { background-color: #1c1c1c; }
+
+// --- Wifi and Bluetooth pages: the card, grown ---
+// Fades out first (60ms), then the space moves, then the new content fades in.
+.home, .page { opacity: 0; transition: opacity 60ms ease-out; }
+.home.shown { opacity: 1; transition: opacity 110ms ease-out; }
+.page.shown { opacity: 1; transition: opacity 110ms ease-out 50ms; }
+.rest { margin-top: 14px; }
+.across { transition: opacity 110ms ease-out; }
+.across.away { opacity: 0; transition: opacity 60ms ease-out; }
+
+.page-head { border-radius: 5px 5px 0 0; box-shadow: none; background-image: none; }
+.page-head .entry { border-radius: 5px 0 0 0; }
+.page {
+  background-color: $pane;
+  border-radius: 0 0 5px 5px;
+  box-shadow: $shadow;
+  padding: 0 0 20px 0;
 }
-button {
-  all: unset;
+.page-empty { color: $muted; font-size: 13px; min-height: 60px; }
+
+.net { min-height: 59px; border-top: 1px solid rgba($fg, 0.06); margin: 0; padding-right: 20px; }
+.net-main { padding: 0 18px; min-height: 59px; transition: background-color $out; }
+.net:not(.current) { padding-right: 0; .net-main:hover { background-color: $pane-lit; transition-duration: 30ms; } }
+.net-main:active { background-color: rgba(0, 0, 0, 0.2); transition: none; }
+.net-name { font-size: 13px; font-weight: 600; }
+.net-detail { font-size: 12px; color: $muted; }
+
+// signal, drawn: grey, and aqua only for the network in use
+.bars { min-width: 21px; margin: 0 10px 0 9px; }
+.bars box { min-width: 3px; border-radius: 1px; background-color: rgba($fg, 0.15); }
+.bars .lit { background-color: $muted; }
+.current .bars .lit { background-color: map-get($hues, aqua); }
+// what kind of device; purple only while it is connected
+.dev { min-width: 40px; font-size: 15px; color: $muted; }
+.current .dev { color: map-get($hues, purple); }
+.b1 { min-height: 5px; } .b2 { min-height: 8px; } .b3 { min-height: 11px; } .b4 { min-height: 14px; }
+
+.page-foot { padding: 16px 20px 0 20px; border-top: 1px solid rgba($fg, 0.06); }
+.act {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background-color: $tile;
+  transition: background-color $out;
+  label { font-size: 12px; font-weight: 500; }
+  &:hover { background-color: #383838; transition-duration: 30ms; }
+  &:active { background-color: $well; transition: none; }
 }
