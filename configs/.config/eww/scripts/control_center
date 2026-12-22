@@ -18,6 +18,6 @@ fi
 if $EWW active-windows | grep -q "control_center"; then
 	$EWW close $WINDOWS
 elif [ "$1" != "close" ]; then
-	$EWW update drawer=none page=home
+	$EWW update notifs_open=false drawer=none page=home
 	$EWW open-many $WINDOWS || notify-send "Eww" "Error launching Eww"
 fi

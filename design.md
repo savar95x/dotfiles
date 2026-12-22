@@ -23,8 +23,10 @@ Modern and sleek, but not a copy of macOS and not a trend piece.
 
 1. **Solid, no blur, no transparency.** Frosted glass was tried. It looked great alone and
    wrong next to everything else. The one exception is the blurred cover art behind the player.
-2. **Colour means state.** Buttons are neutral grey. A hue shows up when something is on,
-   connected, muted or urgent. Never tint things for decoration; it looked cheap.
+2. **Cream first, one blue accent, and colour means state.** Cream is the main colour: text,
+   slider fills. Blue marks connections (Wifi, Bluetooth). A muted mic flips its tile instead:
+   cream with a red icon. Never a different hue per feature, that looked cheap and cluttered;
+   but no accent at all looked bland.
 3. **Only the music player takes colour from album art**, very dark, at the same brightness
    as the cards around it. No wallpaper-generated palettes anywhere.
 4. **Small corners.** 5px outside, 4px inside, to match mango's `border_radius = 5`.
@@ -66,18 +68,22 @@ Each step is small on purpose. Neighbouring surfaces should be just distinguisha
 | Secondary | `#a89984` |
 | On a coloured fill | `#1c1c1c` |
 
-### Hues
+### Accent and hues
 
-| Hue | Value | Meaning so far |
+| Role | Value | Used for |
 |---|---|---|
-| Aqua | `#7daea3` | Wifi, connected |
-| Purple | `#cb8e9e` | Bluetooth |
-| Red | `#d57b76` | muted, urgent, remove |
-| Green | `#a3ae6d` | fine, active, charging |
-| Yellow | `#d1a866` | warning |
-| Beige | `#cdbb95` | slider fill, neutral emphasis |
+| Fill | `#cdbb95` | slider fill, the tile of a muted mic |
+| Accent | `#7daea3` | Wifi and Bluetooth when connected |
+| Alert | `#d57b76` | remove on hover, the dot on an urgent message |
+| Alert on cream | `#8f2f2b` | the muted mic icon |
 
-One hue per element, on a small area such as an icon tile. The text beside it stays cream.
+Colour goes on a small area such as an icon tile, with dark ink on it. Text beside it stays
+cream. Count the colours on screen in the busiest state, with everything on and notifications
+waiting, not in the calm one.
+
+The rest of the palette is for places that need many colours, such as terminals, editors and
+syntax. Interface pieces should not reach for it:
+purple `#cb8e9e`, green `#a3ae6d`, yellow `#d1a866`.
 
 ### Depth
 
@@ -127,9 +133,10 @@ Padding should be even on all sides. Don't force a tight gap to make something l
 | Large cover with progress and controls beside it | Cover zoom on hover, a crowded player |
 | Two-column cards: icon tile, name, state | Rows of small icon-only buttons |
 | Icon inside a fairly thick slider bar | Percentages, heavy bars |
-| Grey buttons, one coloured tile when on | Tinted icons and coloured bars everywhere |
+| Grey buttons, a blue tile when connected | A hue per feature, tinted icons, everything beige (bland) |
+| A drawn record when there is no cover art | The wallpaper as stand-in cover |
 | Drop-down joined to its button as one shape | A drop-down that looked like one more card |
-| Notifications as rows in one card, removed by × | Outlined rows (looked unfinished), click anywhere to remove |
+| Only the newest notification, older ones behind an arrow, no icon tiles | The full list always open (cluttered), outlined rows, click anywhere to remove |
 | Slight sheen, dim border | Frosted glass, bright panel border |
 | Mic mute and level, colour picker with recent picks | Night light, energy, screenshot, share, lock, do not disturb |
 | Rofi: one column, app icons, clear selection | Round corners larger than mango's |

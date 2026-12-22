@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="0 0 136 136">
+<!-- shown when nothing plays, or a song has no cover -->
+<defs><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#302f2d"/><stop offset="1" stop-color="#262524"/></linearGradient></defs>
+<rect width="136" height="136" fill="url(#s)"/>
+<circle cx="68" cy="68" r="52" fill="#131313"/>
+<path d="M68 68 L40 24.2 A52 52 0 0 1 61 16.5 Z M68 68 L96 111.8 A52 52 0 0 1 75 119.5 Z" fill="#ebdbb2" fill-opacity=".07"/>
+<g fill="none" stroke="#ebdbb2" stroke-width="1"><circle cx="68" cy="68" r="48" stroke-opacity="0.1"/><circle cx="68" cy="68" r="44" stroke-opacity="0.05"/><circle cx="68" cy="68" r="41" stroke-opacity="0.05"/><circle cx="68" cy="68" r="38" stroke-opacity="0.1"/><circle cx="68" cy="68" r="34" stroke-opacity="0.05"/><circle cx="68" cy="68" r="31" stroke-opacity="0.05"/><circle cx="68" cy="68" r="28" stroke-opacity="0.1"/><circle cx="68" cy="68" r="25" stroke-opacity="0.05"/></g>
+<circle cx="68" cy="68" r="18" fill="#cdbb95"/>
+<circle cx="68" cy="68" r="13" fill="none" stroke="#1c1c1c" stroke-opacity=".25"/>
+<circle cx="68" cy="68" r="3" fill="#131313"/>
+</svg>

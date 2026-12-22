@@ -1,5 +1,5 @@
 #!/bin/bash
-DEFAULT_ART="$HOME/pix/assets/icons/heart-solid.svg"
+NO_COVER="$(cd "$(dirname "$0")/.." && pwd)/assets/no-cover.svg" # nothing playing, or a song without art
 TMP_ART="/tmp/ncmpcpp_cover-$USER.jpg"
 NO_ART=false
 ART_DIR="${XDG_RUNTIME_DIR:-/tmp}/eww-art"
@@ -25,21 +25,10 @@ make_back() { # image out
 		-blur 0x7 -resize 400% -modulate 100,170 -auto-level +level 8.5%,16% "$2"
 }
 
-# Nothing playing, or a song without art: the current wallpaper stands in
-wall_art() {
-	wall="$(pgrep -a swaybg | sed -n 's/.* -i \(.*\) -m .*/\1/p' | tail -n1)"
-	[ -f "$wall" ] || { echo '{"cover":"","back":""}'; return; }
-	mkdir -p "$ART_DIR"
-	id="wall-$(printf '%s' "$wall" | cksum | cut -d' ' -f1)"
-	[ -s "$ART_DIR/$id-136.jpg" ] || magick -define jpeg:size=800x800 "$wall" -filter Lanczos -resize 136x136^ -gravity center -extent 136x136 -unsharp 0x0.6+0.4 -quality 96 "$ART_DIR/$id-136.jpg"
-	make_back "$ART_DIR/$id-136.jpg" "$ART_DIR/$id-bg6.jpg"
-	echo "{\"cover\":\"$ART_DIR/$id-136.jpg\",\"back\":\"$ART_DIR/$id-bg6.jpg\"}"
-}
-
 # JSON: {"cover": path, "back": path}
 get_art() {
 	if [ $NO_ART = true ] || [ "$(get_status)" = "stopped" ] || [ ! -s "$COVER" ]; then
-		wall_art
+		echo "{\"cover\":\"$NO_COVER\",\"back\":\"\"}"
 	else
 		echo "{\"cover\":\"$COVER\",\"back\":\"$BACK\"}"
 	fi
@@ -123,8 +112,6 @@ elif [ "$1" = "art" ]; then
 		extract_art;
 		get_art;
 	done
-elif [ "$1" = "wall" ]; then
-	wall_art
 elif [ "$1" = "artist" ]; then
 	get_artist
 	mpc idleloop player | while read -r _; do

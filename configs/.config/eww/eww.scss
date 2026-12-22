@@ -13,14 +13,12 @@ $well: #0e0e0e;      // slider troughs, empty swatches
 $shadow: 0 3px 4px -1px rgba(0, 0, 0, 0.4); // falls downwards only, so it never draws a seam
 $ink: #1c1c1c;  // text on a coloured fill
 
-$hues: (
-  aqua: #7daea3,
-  purple: #cb8e9e,
-  yellow: #d1a866,
-  green: #a3ae6d,
-  red: #d57b76,
-  beige: #cdbb95
-);
+// Cream is the main colour (text, slider fill). Blue is the one accent, for connections.
+// A muted mic is the reverse of a button: light tile, red icon.
+$fill: #cdbb95;
+$accent: #7daea3;
+$alert: #d57b76;
+$alert-ink: #8f2f2b; // the same red, dark enough to read on cream
 
 * { font-family: "geist"; font-size: 14px; }
 button { all: unset; }
@@ -98,9 +96,8 @@ button { all: unset; }
   .entry-label { font-weight: 600; }
   .entry-detail { font-size: 12px; color: $muted; }
 }
-@each $name, $hue in $hues {
-  .entry.#{$name}.on .glyph { background-color: $hue; color: $ink; }
-}
+.entry.on .glyph { background-color: $accent; color: $ink; }
+.entry.alert.on .glyph { background-color: $fill; color: $alert-ink; }
 
 .card { background-image: linear-gradient(160deg, rgba($fg, 0.045), rgba($fg, 0) 65%); }
 .more .entry { padding-right: 0; background-image: none; background-color: transparent; box-shadow: none; border-radius: 5px 0 0 5px; }
@@ -123,7 +120,7 @@ button { all: unset; }
   scale {
     padding: 0;
     trough { all: unset; background-color: $well; border-radius: 4px; min-height: 26px; }
-    highlight { all: unset; background-color: map-get($hues, beige); border-radius: 4px; min-height: 26px; }
+    highlight { all: unset; background-color: $fill; border-radius: 4px; min-height: 26px; }
     slider { all: unset; min-width: 2px; min-height: 26px; }
   }
 }
@@ -173,47 +170,44 @@ $open: #242424;
 }
 
 // --- Notifications ---
-// One card with a heading, like Sound and Display; the messages are rows inside it,
-// parted by hairlines, so they read as a list and not as more buttons.
-.history { padding: 16px 20px 6px 20px; }
+// One card like Sound and Display. No icon tiles and no colour in here: those belong to
+// the buttons above. An urgent message gets a small red dot.
+.history { padding: 14px 20px 8px 20px; }
+.history-head { min-height: 26px; }
 .heading { font-weight: 600; }
 .count { font-size: 13px; color: $muted; }
 .clear {
   label { font-size: 12px; color: $muted; }
   &:hover label { color: $fg; }
 }
+.arrow.fold { min-width: 28px; min-height: 26px; margin: 0 -8px 0 0; background-color: transparent; border-radius: 4px; .glyph { font-size: 11px; color: $muted; } &:hover { background-color: $pane-lit; } &.none { opacity: 0; } }
 // the row carries the size: the hover area around it (.notif) ignores padding
-.notif-row {
-  min-height: 63px;
-  border-top: 1px solid rgba($fg, 0.06);
-}
+.notif-row { min-height: 56px; }
+.older .notif-row { min-height: 55px; border-top: 1px solid rgba($fg, 0.06); }
 .notif-icon {
-  min-width: 36px;
-  min-height: 36px;
-  border-radius: 4px;
-  background-color: $tile;
+  min-width: 20px;
+  min-height: 20px;
+  border-radius: 3px;
   background-size: cover;
   background-position: center;
-  .glyph { font-size: 14px; color: $fg; }
+  opacity: 0.75;
+  .glyph { font-size: 14px; color: $muted; }
 }
-.notif-title { font-size: 13px; font-weight: 600; }
+.notif-title { font-size: 13px; font-weight: 500; }
 .notif-body { font-size: 12px; color: $muted; }
-.urgent {
-  .notif-icon { background-color: mix(map-get($hues, red), $pane, 35%); }
-  .notif-title { color: map-get($hues, red); }
-}
+.dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: $alert; }
 
-// faint until the pointer is on the row, and only the cross itself reacts as a button
+// hidden until the pointer is on the row, and only the cross itself reacts as a button
 .cross {
   min-width: 30px;
   min-height: 30px;
   border-radius: 4px;
   transition: background-color 110ms ease-out;
-  .glyph { font-size: 12px; color: rgba($muted, 0.5); }
+  .glyph { font-size: 12px; color: transparent; }
 }
 .notif:hover .cross .glyph { color: $muted; }
-.notif .cross:hover { background-color: rgba(map-get($hues, red), 0.18); .glyph { color: map-get($hues, red); } }
-.notif .cross:active { background-color: rgba(map-get($hues, red), 0.32); transition: none; }
+.notif .cross:hover { background-color: rgba($alert, 0.18); .glyph { color: $alert; } }
+.notif .cross:active { background-color: rgba($alert, 0.32); transition: none; }
 
 scrolledwindow, viewport { background-color: transparent; }
 scrollbar { all: unset; }
@@ -234,14 +228,13 @@ $out: 110ms ease-out;
 
 .entry:hover { background-color: $pane-lit; }
 .entry:hover .glyph { background-color: rgba($fg, 0.18); }
-@each $name, $hue in $hues {
-  .entry.#{$name}.on:hover .glyph { background-color: lighten($hue, 6%); color: $ink; }
-}
+.entry.on:hover .glyph { background-color: lighten($accent, 6%); color: $ink; }
+.entry.alert.on:hover .glyph { background-color: lighten($fill, 7%); color: $alert-ink; }
 .entry:active, .arrow:active { background-color: rgba(0, 0, 0, 0.2); transition: none; }
 
 .arrow:hover .glyph, .ctl:hover .glyph { color: $fg; }
 .ctl:active { background-color: rgba($fg, 0.2); transition: none; }
-.bar scale:hover highlight { background-color: lighten(map-get($hues, beige), 7%); }
+.bar scale:hover highlight { background-color: lighten($fill, 7%); }
 
 
 // TEMP switch: the button below the panel that swaps layouts
@@ -288,14 +281,14 @@ $out: 110ms ease-out;
 .net-name { font-size: 13px; font-weight: 600; }
 .net-detail { font-size: 12px; color: $muted; }
 
-// signal, drawn: grey, and aqua only for the network in use
+// signal, drawn: grey, and the accent only for the network in use
 .bars { min-width: 21px; margin: 0 10px 0 9px; }
 .bars box { min-width: 3px; border-radius: 1px; background-color: rgba($fg, 0.15); }
 .bars .lit { background-color: $muted; }
-.current .bars .lit { background-color: map-get($hues, aqua); }
-// what kind of device; purple only while it is connected
+.current .bars .lit { background-color: $accent; }
+// what kind of device; lit only while it is connected
 .dev { min-width: 40px; font-size: 15px; color: $muted; }
-.current .dev { color: map-get($hues, purple); }
+.current .dev { color: $accent; }
 .b1 { min-height: 5px; } .b2 { min-height: 8px; } .b3 { min-height: 11px; } .b4 { min-height: 14px; }
 
 .page-foot { padding: 16px 20px 0 20px; border-top: 1px solid rgba($fg, 0.06); }

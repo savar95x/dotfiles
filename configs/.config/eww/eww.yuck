@@ -21,6 +21,7 @@
 (defvar bluetooth_busy "") ; the device being connected or disconnected
 (defpoll bluetooth :interval "2s" :run-while {page != "home" && subject == "bluetooth"} :initial '{"on":true,"devices":[]}' "scripts/bluetooth-page.py list")
 (defpoll wifi :interval "2s" :run-while {page != "home" && subject == "wifi"} :initial '{"on":true,"scanning":false,"networks":[]}' "scripts/wifi-page.py list")
+(defvar notifs_open false) ; the older notifications are unfolded
 (defpoll notifs :interval "2s" :initial "[]" "scripts/notifs.sh list")
 
 
@@ -63,10 +64,10 @@
                 (box :orientation "h" :space-evenly true :spacing 14
                     (box :class "home ${page == 'home' || subject == 'wifi' ? 'shown' : ''}"
                          :visible {page == "home" || page == "leaving" || subject == "wifi"}
-                        (page_card :name "wifi" :hue "aqua" :icon "" :label "Wifi" :now wifi-name :power {wifi.on} :tui "impala"))
+                        (page_card :name "wifi" :hue "accent" :icon "" :label "Wifi" :now wifi-name :power {wifi.on} :tui "impala"))
                     (box :class "home ${page == 'home' || subject == 'bluetooth' ? 'shown' : ''}"
                          :visible {page == "home" || page == "leaving" || subject == "bluetooth"}
-                        (page_card :name "bluetooth" :hue "purple" :icon "" :label "Bluetooth" :now bluetooth-name :power {bluetooth.on} :tui "bluetui")))
+                        (page_card :name "bluetooth" :hue "accent" :icon "" :label "Bluetooth" :now bluetooth-name :power {bluetooth.on} :tui "bluetui")))
                 (revealer :transition "slideup" :duration "110ms" :reveal {(page == "open" || page == "returning") && subject == "wifi"}
                     (wifi_page))
                 (revealer :transition "slideup" :duration "110ms" :reveal {(page == "open" || page == "returning") && subject == "bluetooth"}
@@ -77,10 +78,10 @@
                     ;; keeping the top still and unrolling downwards, so it grows out of the card.
                     (box :orientation "v" :space-evenly false
                         (box :orientation "h" :space-evenly true :spacing 14
-                            (entry_more :name "mic" :hue "red" :icon "${mic_muted ? '' : ''}" :label "Mic" :detail {mic_muted ? 'Muted' : 'On'} :on mic_muted
+                            (entry_more :name "mic" :hue "alert" :icon "${mic_muted ? '' : ''}" :label "Mic" :detail {mic_muted ? 'Muted' : 'On'} :on mic_muted
                                         :tip "Input level"
                                         :cmd "pamixer --default-source -t; eww update mic_muted=$(pamixer --default-source --get-mute)")
-                            (entry_more :name "colours" :hue "beige" :icon "" :label "Colour" :detail {colours.last == "" ? "Pick one" : colours.last} :on false
+                            (entry_more :name "colours" :hue "accent" :icon "" :label "Colour" :detail {colours.last == "" ? "Pick one" : colours.last} :on false
                                         :tip "Recent colours"
                                         :cmd "(scripts/control_center close; scripts/pick.sh) &"))
                         (revealer :transition "slideup" :duration "110ms" :reveal {drawer == "mic"}
@@ -223,7 +224,7 @@
 
 ;; big cover; beside it: title, artist, progress, controls
 (defwidget player []
-    (box :class "player" :orientation "h" :space-evenly false :spacing 22
+    (box :class "player ${music_art.back == '' ? 'card' : ''}" :orientation "h" :space-evenly false :spacing 22
          :style {music_art.back == "" ? "" : "background-image: url('${music_art.back}');"}
         (button :class "cover" :style {music_art.cover == "" ? "" : "background-image: url('${music_art.cover}');"}
                 :onclick "st -c 'floating' -g 80x16 -e ncmpcpp &"
@@ -239,25 +240,38 @@
                     (label :class "glyph" :text "${music_status == 'playing' ? '' : ''}"))
                 (button :class "ctl next" :valign "center" :onclick "mpc next" (label :class "glyph" :text ""))))))
 
+;; one message; only the cross removes it (hover for the full text)
+(defwidget message [n]
+    (eventbox :class "notif" :tooltip "${n.summary}${n.body != '' ? ': ' : ''}${n.body}"
+        (box :class "notif-row" :orientation "h" :space-evenly false :spacing 14
+            (box :class "notif-icon" :valign "center"
+                 :style {n.icon == "" ? "" : "background-image: url('${n.icon}'); ${matches(n.icon, '[.]svg$') ? 'background-size: 16px; background-repeat: no-repeat;' : ''}"}
+                (label :class "glyph" :hexpand true :text {n.icon == "" ? "" : ""}))
+            (box :orientation "v" :space-evenly false :spacing 1 :valign "center" :hexpand true
+                (box :orientation "h" :space-evenly false :spacing 8
+                    (label :class "notif-title" :halign "start" :limit-width 34 :text {n.summary})
+                    (box :class "dot" :valign "center" :visible {n.urgent}))
+                (label :class "notif-body" :halign "start" :limit-width 40 :visible {n.body != ""} :text {n.body}))
+            (button :class "cross" :valign "center" :tooltip "Remove" :onclick "scripts/notifs.sh hide ${n.id} &"
+                (label :class "glyph" :text "")))))
+
+;; the newest message; the arrow unfolds the older ones
 (defwidget history []
-    (box :class "card history" :orientation "v" :space-evenly false :spacing 12
-        (box :orientation "h" :space-evenly false :spacing 8
+    (box :class "card history" :orientation "v" :space-evenly false
+        (box :class "history-head" :orientation "h" :space-evenly false :spacing 8
             (label :class "heading" :text "Notifications")
-            (label :class "count" :halign "start" :hexpand true :text {arraylength(notifs)})
-            (button :class "clear" :onclick "scripts/notifs.sh clear &" "Clear all"))
-        ;; three rows of 64, then it scrolls
-        (scroll :vscroll {arraylength(notifs) > 3} :hscroll false
-                :height {arraylength(notifs) > 2 ? 192 : arraylength(notifs) > 1 ? 128 : 64}
-            (box :orientation "v" :space-evenly false
-                (for n in notifs
-                    ;; only the cross removes; the rest is just for reading (hover for the full text)
-                    (eventbox :class "notif" :tooltip "${n.summary}${n.body != '' ? ': ' : ''}${n.body}"
-                        (box :class "notif-row ${n.urgent ? 'urgent' : ''}" :orientation "h" :space-evenly false :spacing 14
-                            (box :class "notif-icon" :valign "center"
-                                 :style {n.icon == "" ? "" : "background-image: url('${n.icon}'); ${matches(n.icon, '[.]svg$') ? 'background-size: 16px; background-repeat: no-repeat;' : ''}"}
-                                (label :class "glyph" :hexpand true :text {n.icon == "" ? "" : ""}))
-                            (box :orientation "v" :space-evenly false :spacing 2 :valign "center" :hexpand true
-                                (label :class "notif-title" :halign "start" :limit-width 36 :text {n.summary})
-                                (label :class "notif-body" :halign "start" :limit-width 40 :visible {n.body != ""} :text {n.body}))
-                            (button :class "cross" :valign "center" :tooltip "Remove" :onclick "scripts/notifs.sh hide ${n.id} &"
-                                (label :class "glyph" :text "")))))))))
+            (label :class "count" :halign "start" :hexpand true :text {arraylength(notifs) > 1 ? arraylength(notifs) : ""})
+            (box :visible {notifs_open && arraylength(notifs) > 1}
+                (button :class "clear" :onclick "scripts/notifs.sh clear &" "Clear all"))
+            (box ; always there, only see-through: shown late, GTK did not always draw it
+                (button :class "arrow fold ${notifs_open ? 'open' : ''} ${arraylength(notifs) > 1 ? '' : 'none'}" :tooltip {arraylength(notifs) < 2 ? "" : notifs_open ? "Show less" : "Show all"}
+                        :onclick {arraylength(notifs) > 1 ? "${EWW_CMD} update notifs_open=${!notifs_open}" : "true"}
+                (label :class "glyph" :text {notifs_open ? "" : ""}))))
+        (box :orientation "v" :space-evenly false
+            (for n in {jq(notifs, ".[:1]")} (message :n n)))
+        (revealer :transition "slideup" :duration "110ms" :reveal {notifs_open && arraylength(notifs) > 1}
+            ;; three more rows of 56, then it scrolls
+            (scroll :vscroll {arraylength(notifs) > 4} :hscroll false
+                    :height {arraylength(notifs) > 3 ? 168 : arraylength(notifs) > 1 ? (arraylength(notifs) - 1) * 56 : 1}
+                (box :class "older" :orientation "v" :space-evenly false
+                    (for n in {jq(notifs, ".[1:]")} (message :n n)))))))
