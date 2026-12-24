@@ -1,8 +1,19 @@
 #!/bin/sh
-# meant to be run using cron
-# run crondbus atleast once after logging in
-if [ -r "$HOME/.dbus/Xdbus" ]; then
-  . "$HOME/.dbus/Xdbus"
-fi
+# health          remind me now (also works from cron)
+# health random   keep reminding me, every 40 to 90 minutes. Mango starts this at login
+# One reminder per line, a random one is picked. Add more here.
+lines="Mind your mental posture as well!"
 
-notify-send -r 14 -t 30000 -a "scripts" -i ~/pix/assets/icons/heart-solid.svg "Health" "Mind your mental posture as well!"
+# Under cron there is no session bus, so take the saved one (run crondbus once after logging in)
+[ -z "$DBUS_SESSION_BUS_ADDRESS" ] && [ -r "$HOME/.dbus/Xdbus" ] && . "$HOME/.dbus/Xdbus"
+
+remind() {
+	notify-send -r 14 -t 30000 -a "scripts" -i ~/pix/assets/icons/heart-solid.svg "Health" "$(echo "$lines" | shuf -n 1)"
+}
+
+[ "$1" = "random" ] || { remind; exit; }
+
+while :; do
+	sleep "$(shuf -i 40-90 -n 1)m" # time asleep with the lid closed doesn't count
+	pgrep -x swaylock > /dev/null || remind # not while the screen is locked
+done
