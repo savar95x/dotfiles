@@ -9,13 +9,13 @@ FILENAME="$OUTPUT_DIR/rec_$TIMESTAMP.mp4"
 
 # 1. STOP RECORDING (if already running)
 if [ -f "$PID_FILE" ]; then
-    PID=$(cat "$PID_FILE")
+    { read -r PID; read -r SAVED; } < "$PID_FILE"
     
     # Check if process actually exists
     if ps -p "$PID" > /dev/null; then
-        kill "$PID"
+        kill -INT "$PID" # both recorders finish the file on this
         rm "$PID_FILE"
-        notify-send "Recording Stopped" "Saved to $FILENAME"
+        notify-send "Recording Stopped" "Saved to $SAVED"
         exit 0
     else
         # Stale PID file cleanup
@@ -26,11 +26,11 @@ fi
 # 2. START RECORDING (Menu)
 
 # Ask for Audio Preference
-audio_choice=$(echo -e "no-audio\nmic-audio\nsystem-audio" | dmenu -p "Audio:")
+audio_choice=$(echo -e "no-audio\nmic-audio\nsystem-audio" | ${MYMENU:-dmenu} -p "Audio:")
 [ -z "$audio_choice" ] && exit 0 # Exit if user presses Esc
 
 # Ask for Area Preference
-area_choice=$(echo -e "fullscreen\nselect-area" | dmenu -p "Area:")
+area_choice=$(echo -e "fullscreen\nselect-area" | ${MYMENU:-dmenu} -p "Area:")
 [ -z "$area_choice" ] && exit 0
 
 # Set Audio Inputs
@@ -43,6 +43,23 @@ elif [ "$audio_choice" = "system-audio" ]; then
     # To record system audio, you often need the monitor of your output device
     # You might need to change 'default' to the specific monitor source name
     AUDIO_FLAGS="-f pulse -i default.monitor"
+fi
+
+# Wayland (mango): wf-recorder does the recording
+if [ -n "$WAYLAND_DISPLAY" ]; then
+    WF_FLAGS=()
+    [ "$audio_choice" = "mic-audio" ] && WF_FLAGS+=("--audio=$(pactl get-default-source)")
+    [ "$audio_choice" = "system-audio" ] && WF_FLAGS+=("--audio=$(pactl get-default-sink).monitor")
+    if [ "$area_choice" = "select-area" ]; then
+        area=$(slurp) || exit 1
+        WF_FLAGS+=(-g "$area")
+    else
+        WF_FLAGS+=(-o "$(mmsg get all-monitors | jq -r '.monitors[] | select(.active) | .name')")
+    fi
+    notify-send "Recording Started" "Mode: $area_choice | $audio_choice"
+    wf-recorder "${WF_FLAGS[@]}" -c libx264 -p preset=ultrafast -p crf=25 -x yuv420p -f "$FILENAME" > /dev/null 2>&1 &
+    printf '%s\n' $! "$FILENAME" > "$PID_FILE"
+    exit
 fi
 
 # Set Video Area
@@ -75,4 +92,4 @@ ffmpeg \
     "$FILENAME" &
 
 # Save the PID so we can kill it later
-echo $! > "$PID_FILE"
+printf '%s\n' $! "$FILENAME" > "$PID_FILE"

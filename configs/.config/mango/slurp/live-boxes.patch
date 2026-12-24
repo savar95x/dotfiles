@@ -1,0 +1,209 @@
+diff --git a/main.c b/main.c
+index 791e5c3..3235992 100644
+--- a/main.c
++++ b/main.c
+@@ -2,6 +2,7 @@
+ 
+ #include <assert.h>
+ #include <errno.h>
++#include <poll.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -733,6 +734,8 @@ static const char usage[] =
+ 	"  -o           Select a display output.\n"
+ 	"  -p           Select a single point.\n"
+ 	"  -r           Restrict selection to predefined boxes.\n"
++	"  -l           Keep reading boxes. An empty line ends a list, which replaces\n"
++	"               the one before.\n"
+ 	"  -a w:h       Force aspect ratio.\n"
+ 	"  -x           Display crosshairs across active display output.\n";
+ 
+@@ -848,6 +851,119 @@ static void add_choice_box(struct slurp_state *state,
+ 	wl_list_insert(state->boxes.prev, &b->link);
+ }
+ 
++static void clear_boxes(struct slurp_state *state) {
++	struct slurp_box *box, *box_tmp;
++	wl_list_for_each_safe(box, box_tmp, &state->boxes, link) {
++		wl_list_remove(&box->link);
++		free(box->label);
++		free(box);
++	}
++}
++
++static void add_output_boxes(struct slurp_state *state) {
++	struct slurp_output *output;
++	wl_list_for_each(output, &state->outputs, link) {
++		add_choice_box(state, &output->logical_geometry);
++	}
++}
++
++// With -l, stdin is a stream of box lists, each closed by an empty line. Every
++// complete list replaces the one before.
++static struct {
++	char data[65536];
++	size_t length;
++	bool open;
++} live;
++
++// Read what is there and use the last complete list in it. Returns whether
++// there was one.
++static bool live_read(struct slurp_state *state) {
++	ssize_t n = read(STDIN_FILENO, live.data + live.length,
++		sizeof(live.data) - 1 - live.length);
++	if (n <= 0) {
++		live.open = n < 0 && (errno == EINTR || errno == EAGAIN);
++		return false;
++	}
++	live.length += n;
++	live.data[live.length] = '\0';
++
++	bool complete = false;
++	char *list = live.data, *line = live.data, *end;
++	while ((end = strchr(line, '\n')) != NULL) {
++		if (end == line) {
++			clear_boxes(state);
++			for (char *l = list; l < line; l = strchr(l, '\n') + 1) {
++				struct slurp_box box = {0};
++				if (sscanf(l, "%d,%d %dx%d", &box.x, &box.y,
++						&box.width, &box.height) == 4) {
++					add_choice_box(state, &box);
++				}
++			}
++			complete = true;
++			list = end + 1;
++		}
++		line = end + 1;
++	}
++	live.length -= list - live.data;
++	memmove(live.data, list, live.length + 1);
++	if (live.length == sizeof(live.data) - 1) {
++		live.length = 0; // far too long to be a list of windows
++	}
++	return complete;
++}
++
++// Show the new boxes, and highlight what is under the pointer now. A selection
++// that is being dragged stays as it is.
++static void live_update(struct slurp_state *state) {
++	struct slurp_seat *seat;
++	wl_list_for_each(seat, &state->seats, link) {
++		if (seat->pointer_selection.current_output != NULL &&
++				seat->button_state == WL_POINTER_BUTTON_STATE_RELEASED) {
++			seat_update_selection(seat);
++		}
++	}
++	struct slurp_output *output;
++	wl_list_for_each(output, &state->outputs, link) {
++		set_output_dirty(output);
++	}
++}
++
++static bool live_dispatch(struct slurp_state *state, bool output_boxes) {
++	while (wl_display_prepare_read(state->display) != 0) {
++		if (wl_display_dispatch_pending(state->display) == -1) {
++			return false;
++		}
++	}
++	wl_display_flush(state->display);
++	if (!state->running) {
++		wl_display_cancel_read(state->display);
++		return true;
++	}
++
++	struct pollfd fds[] = {
++		{.fd = wl_display_get_fd(state->display), .events = POLLIN},
++		{.fd = live.open ? STDIN_FILENO : -1, .events = POLLIN},
++	};
++	if (poll(fds, 2, -1) < 0) {
++		wl_display_cancel_read(state->display);
++		return errno == EINTR;
++	}
++	if (fds[0].revents) {
++		if (wl_display_read_events(state->display) == -1) {
++			return false;
++		}
++	} else {
++		wl_display_cancel_read(state->display);
++	}
++	if (fds[1].revents && live_read(state)) {
++		if (output_boxes) {
++			add_output_boxes(state);
++		}
++		live_update(state);
++	}
++	return wl_display_dispatch_pending(state->display) != -1;
++}
++
+ static bool create_cursors(struct slurp_state *state) {
+ 	const char *cursor_theme = getenv("XCURSOR_THEME");
+ 	const char *cursor_size_str = getenv("XCURSOR_SIZE");
+@@ -910,7 +1026,7 @@ int main(int argc, char *argv[]) {
+ 	char *format = "%x,%y %wx%h\n";
+ 	bool output_boxes = false;
+ 	int w, h;
+-	while ((opt = getopt(argc, argv, "hdb:c:s:B:w:proa:f:F:x")) != -1) {
++	while ((opt = getopt(argc, argv, "hdb:c:s:B:w:prola:f:F:x")) != -1) {
+ 		switch (opt) {
+ 		case 'h':
+ 			printf("%s", usage);
+@@ -952,6 +1068,9 @@ int main(int argc, char *argv[]) {
+ 		case 'o':
+ 			output_boxes = true;
+ 			break;
++		case 'l':
++			live.open = true;
++			break;
+ 		case 'r':
+ 			state.restrict_selection = true;
+ 			break;
+@@ -987,7 +1106,11 @@ int main(int argc, char *argv[]) {
+ 	}
+ 
+ 	wl_list_init(&state.boxes);
+-	if (!isatty(STDIN_FILENO) && !state.single_point) {
++	if (live.open) {
++		while (live.open && !live_read(&state)) {
++			// wait for the first list
++		}
++	} else if (!isatty(STDIN_FILENO) && !state.single_point) {
+ 		char *line = NULL;
+ 		size_t line_size = 0;
+ 		while (getline(&line, &line_size, stdin) >= 0) {
+@@ -1081,10 +1204,7 @@ int main(int argc, char *argv[]) {
+ 	}
+ 
+ 	if (output_boxes) {
+-		struct slurp_output *box_output;
+-		wl_list_for_each(box_output, &state.outputs, link) {
+-			add_choice_box(&state, &box_output->logical_geometry);
+-		}
++		add_output_boxes(&state);
+ 	}
+ 
+ 	struct slurp_seat *seat;
+@@ -1094,7 +1214,8 @@ int main(int argc, char *argv[]) {
+ 	}
+ 
+ 	state.running = true;
+-	while (state.running && wl_display_dispatch(state.display) != -1) {
++	while (state.running && (live.open ? live_dispatch(&state, output_boxes)
++			: wl_display_dispatch(state.display) != -1)) {
+ 		// This space intentionally left blank
+ 	}
+ 
+@@ -1134,12 +1255,7 @@ int main(int argc, char *argv[]) {
+ 	xkb_context_unref(state.xkb_context);
+ 	wl_display_disconnect(state.display);
+ 
+-	struct slurp_box *box, *box_tmp;
+-	wl_list_for_each_safe(box, box_tmp, &state.boxes, link) {
+-		wl_list_remove(&box->link);
+-		free(box->label);
+-		free(box);
+-	}
++	clear_boxes(&state);
+ 
+ 	if (result_str) {
+ 		printf("%s", result_str);

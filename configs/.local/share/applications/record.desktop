@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Record screen
+GenericName=Screen recorder
+Comment=Record the screen or an area. Run it again to stop
+Icon=media-record
+Categories=AudioVideo;Recorder;
+Exec=/bin/sh -c "exec ~/.config/eww/scripts/record.sh"
+Terminal=false

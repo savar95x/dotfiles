@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ZapZap
+GenericName=WhatsApp
+Comment=WhatsApp on the desktop
+Icon=com.rtosta.zapzap
+Categories=Network;Chat;InstantMessaging;
+Exec=appimage ZapZap %u
+Terminal=false
+MimeType=x-scheme-handler/whatsapp;

@@ -1,3 +1,5 @@
 #!/bin/sh
-dunstify -i ~/pix/assets/icons/clock-solid.svg -a scripts -r "93434" "Date & Time" "$(date '+%d %b %Y, %A\nat %H\:%M\ %p')"
-echo "$(date '+%d %b %Y, %a  %I:%M %P')" | xclip -r -sel clipboard
+# show the date and copy it
+notify-send -r 93434 -a scripts -i ~/pix/assets/icons/clock-solid.svg "Date & Time" "$(date '+%d %b %Y, %A
+at %H:%M %p')"
+date '+%d %b %Y, %a  %I:%M %P' | clip

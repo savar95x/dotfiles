@@ -1,0 +1,9 @@
+#!/bin/sh
+# Brings the sound back after the laptop slept, see suspend/10-lock. setup-system.sh installs it.
+for pid in $(pgrep -x mango); do
+	user=$(ps -o user= -p "$pid" | tr -d ' ')
+	run=$(tr '\0' '\n' < "/proc/$pid/environ" | sed -n 's/^XDG_RUNTIME_DIR=//p')
+	[ -d "$run" ] || continue
+	${DRY:+echo} su "$user" -c "XDG_RUNTIME_DIR='$run' ~/.config/mango/scripts/sleep after"
+done
+exit 0

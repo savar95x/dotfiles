@@ -3,3 +3,7 @@ pgrep syncthing || setsid -f /usr/bin/syncthing serve --no-browser --logfile=def
 pgrep pipewire || setsid -f $HOME/.config/dwm/audio_server.sh &>/dev/null
 #[ "$(tty)" = "/dev/tty1" ] && ! pidof -s Xorg >/dev/null 2>&1 && XINITRC="$HOME/.config/x11/dwm" startx
 [ "$(tty)" = "/dev/tty1" ] && ! pidof -s mango >/dev/null 2>&1 && dbus-run-session mango
+
+
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"

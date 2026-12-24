@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=RustDesk
+GenericName=Remote desktop
+Comment=Control another computer
+Icon=rustdesk
+Categories=Network;RemoteAccess;
+Exec=appimage rustdesk %u
+Terminal=false
+StartupWMClass=rustdesk
+MimeType=x-scheme-handler/rustdesk;

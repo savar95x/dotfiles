@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=lf
+GenericName=File manager
+Comment=File manager in the terminal, with previews
+Icon=system-file-manager
+Categories=System;FileTools;FileManager;ConsoleOnly;
+Exec=lfrun %f
+Terminal=true
+MimeType=inode/directory;

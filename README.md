@@ -1,382 +1,264 @@
-> [!NOTE]
-> I use [mangowc](https://github.com/mangowm/mango) now as a daily driver, since I could not fix screen tearing on dwm, and I love the scrolling layout and even animations. Currently working to setup mangowc to be as similar as to my dwm build, contributing to the upstream mangowc source wherever necessary.  
->
-> Visually, it looks the same as my dwm setup.
-
-<div align=center>
-
 <div align=center>
 <h1>~/dotfiles</h1>
-<img width=49% src=.assets/chastity/show1.png />
-<img width=49% src=.assets/dwm/1_1.png />
-</div>
+<img width=98% src=.assets/mango/desktop.png />
 
 <br><br>
 
-&ensp;[<kbd> <br> Gallery <br> </kbd>](#Screenshots)&ensp;
-&ensp;[<kbd> <br> Overview <br> </kbd>](#Overview)&ensp;
-&ensp;[<kbd> <br> Install <br> </kbd>](#Installation)&ensp;
+&ensp;[<kbd> <br> Gallery <br> </kbd>](#gallery)&ensp;
+&ensp;[<kbd> <br> Overview <br> </kbd>](#overview)&ensp;
+&ensp;[<kbd> <br> Install <br> </kbd>](#install)&ensp;
+&ensp;[<kbd> <br> Keys <br> </kbd>](#keys)&ensp;
+&ensp;[<kbd> <br> Older rices <br> </kbd>](README.old.md)&ensp;
 <br><br>
 </div>
 
-# dwm
-My current dwm build and my daily driver. For readme and installation, [visit it's repo](https://github.com/savar95x/dwm).  
+My setup on Void Linux: [mango](https://github.com/mangowm/mango) (Wayland), waybar, eww and rofi, in a dark gruvbox. Every colour, size and space follows [design.md](design.md).
+
+The dwm, openbox, berry and 2bwm rices are in the [old README](README.old.md), with the older screenshots. Their configs are still in this repo.
+
+# Gallery
 <div align=center>
-<img width=49% src=.assets/dwm/1_1.png />
-<img width=49% src=.assets/dwm/1_2.png />
+<img width=98% src=.assets/mango/panels.png />
+<img width=49% src=.assets/mango/rofi.png />
+<img width=49% src=.assets/mango/keys.png />
+<img width=49% src=.assets/mango/files.png />
+<img width=49% src=.assets/mango/zed.png />
 </div>
-
-### Eww
-[Here](https://github.com/savar95x/dotfiles/tree/main/configs/.config/eww)'s the config.  
-The current control center, on mango. The look is described in [design.md](design.md).  
-<div align=center>
-<img width=90% src=.assets/mango/control-center.png />
-</div>
-
-The older one, on dwm.  
-<div align=center>
-<img width=30% src=.assets/dwm/1_3.png />
-</div>
-
-
-## chastity
-MacOS inspired Openbox™ rice. Reddit [post](https://www.reddit.com/r/unixporn/comments/1hs2pm8/openbox_chastity/).  
-<div align=center>
-<!--![img](.assets/chastity/show1.png)-->
-<img width=49% src=.assets/chastity/show1.png />
-<img width=49% src=.assets/chastity/show2.png />
-<img width=49% src=.assets/chastity/show3.png />
-<img width=49% src=.assets/chastity/show4.png />
-</div>
-
-# Other Rices
-
-## older dwm designs
-<div align=center>
-<img width=30% src=.assets/dwm/0_1.png />
-<img width=30% src=.assets/dwm/0_2.png />
-<img width=30% src=.assets/dwm/1.png />
-</div>
-<div align=center>
-<img width=30% src=.assets/sky/1.png />
-<img width=30% src=.assets/sky/3.png />
-</div>
-
-## Pome 2.0
-My daily driver before chastity using [BerryWM](https://github.com/savar95x/berry). Reddit [post](https://www.reddit.com/r/unixporn/comments/1dh09dh/berry_pome_20/).  
-<div align=center>
-<img width=49% src=.assets/pome2.0/show1.png />
-<img width=49% src=.assets/pome2.0/show2.png />
-<!--img src=.assets/pome2.0/show3.png />
-<img src=.assets/pome2.0/show4.png />
-<img src=.assets/pome2.0/show5.png /-->
-</div>
-
-## Pome
-Made using [2bWM](https://github.com/savar95x/2bwm). Reddit [post](https://www.reddit.com/r/unixporn/comments/16ipnru/2bwm_its_pome_again/).  
-2bwm is doesnt seem to be very power efficient so not recommended.  
-<div align=center>
-<img width=49% src=.assets/pome/new3.png />
-<img width=49% src=.assets/pome/old.png />
-</div>
-
-<br>
-
-> [!NOTE]
-> My older rices (endless on dwm, and dkwm) would be in my [junkyard](https://github.com/savar95x/junkyard) and [dwm](https://github.com/savar95x/dwm) repo.
 
 # Overview
-## Dependencies
-| Type | Software/Packages |
-| --- | --- |
-| terminal | [st](https://github.com/savar95x/st) |
-| shell | zsh zsh-syntax-highlighting |
-| editor | neovim |
-| file manager | lf bat ueberzug |
-| window manager | openbox obconf lxappearance xorg-server xorg-xinit |
-| app launcher | rofi |
-| bar, dock | polybar plank |
-| browser | firefox |
-| image viewer | nsxiv |
-| document reader | sioyek |
-| video player | mpv |
-| music | mpd ncmpcpp |
-| torrent | transmission tremc |
-| font management | gucharmap |
+| Type | Program | Config |
+| --- | --- | --- |
+| window manager | [mango](https://github.com/mangowm/mango) with a [small patch](configs/.config/mango/patches/pertag-bar.patch) | [mango](configs/.config/mango) |
+| bar | [waybar](https://github.com/Alexays/Waybar) | [waybar](configs/.config/waybar) |
+| control center, panels | [eww](https://github.com/elkowar/eww) | [eww](configs/.config/eww) |
+| launcher | rofi | [rofi](configs/.config/rofi) |
+| notifications | mako | [mako](configs/.config/mako) |
+| terminal | foot, and [st](https://github.com/savar95x/st) for small floating ones | [foot](configs/.config/foot) |
+| shell | zsh | [zsh](configs/.config/zsh) |
+| editor | neovim, zed | [nvim](configs/.config/nvim), [zed](configs/.config/zed) |
+| browser | firefox, with its menus restyled | [userChrome.css](configs/.config/gruvbox/firefox/userChrome.css) |
+| files | dolphin, thunar, pcmanfm, lf | [lf](configs/.config/lf) |
+| theme for GTK, Qt and KDE apps | made here, on top of adw-gtk3, Kvantum and Papirus | [gruvbox](configs/.config/gruvbox) |
+| screenshots | [takess](scripts/.local/scripts/takess): slurp, grim, satty | [slurp](configs/.config/mango/slurp), [satty](configs/.config/satty) |
+| colour picker | wcolor, made here | [picker](configs/.config/eww/picker) |
+| lock screen | swaylock | [swaylock](configs/.config/swaylock) |
+| music | mpd, ncmpcpp | [mpd](configs/.config/mpd), [ncmpcpp](configs/.config/ncmpcpp) |
+| video, images, pdf | mpv, nsxiv, sioyek | [mpv](configs/.config/mpv), [sioyek](configs/.config/sioyek) |
+| wifi, bluetooth | iwd with impala, bluez with bluetui | |
+| fonts | Geist, Fragment Mono (its bolder weights are made [here](configs/.config/gruvbox/fonts)), Inter | [fontconfig](configs/.config/fontconfig) |
 
-## Directory Structure and Whereabouts
-![](.assets/chastity/homedir.png)
+# Install
+For a fresh Void Linux (glibc) with a user that can use `sudo`. Run the blocks in order, as that user, in one terminal. Everything goes into your home, except the packages, mango (`/usr/bin`) and a few system settings in step 6.
+
+The programs that are built from source are pinned to versions that work with these configs, so this keeps working when they change.
+
+### 0. Void itself
+Skip this if you already have a Void with your own user.
+1. Put the **base** image, `x86_64` and **glibc**, from [voidlinux.org/download](https://voidlinux.org/download/) on a USB stick and boot it.
+2. Log in as `root` with the password `voidlinux` and run `void-installer`. Go through the menu from top to bottom. As the source take *Network*. When it makes your user, leave the group `wheel` on: that is what allows `sudo`.
+3. Reboot without the stick and log in as your user. Check that you are online with `ping -c 1 voidlinux.org`. A cable just works; for wifi see the [handbook](https://docs.voidlinux.org/config/network/wpa_supplicant.html).
+
+Nothing below needs a desktop yet. To copy the blocks instead of typing them, log in over `ssh` from another computer.
+
+### 1. Packages
 ```bash
-$HOME
-├── .config
-├── .local
-│   ├── share
-│   │   ├── fonts
-│   │   ├── icons # ~/.icons is linked to here
-│   │   ├── themes # ~/.themes is linked to here
-│   │   └── music
-│   │       ├── playlists
-│   │       └── lyrics
-│   ├── scripts # shell scripts
-│   └── bin # local binaries
-├── code
-├── dlds
-├── dox
-│   └── quotes # quote script fetches from here
-├── mus
-│   ├── **/*.mp3
-│   └── dlmus # download music script
-├── pix
-│   ├── scrots # screenshots
-│   └── assets
-│       └── icons # icons for notifications
-└── vids
-    └── watch_later # watchvid script downloads here using yt-dlp
+sudo xbps-install -Syu
+```
+The desktop and its apps:
+```bash
+sudo xbps-install -y dbus elogind acpid polkit xorg-server-xwayland mesa-dri \
+	xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr xdg-utils desktop-file-utils libnotify \
+	rofi mako swaybg swaylock foot grim slurp satty wl-clipboard hyprpicker wf-recorder \
+	light ddcutil inotify-tools jq bc bottom wmctrl wlr-randr xrdb \
+	pipewire wireplumber libspa-bluetooth pulseaudio-utils pamixer pavucontrol pulsemixer \
+	bluez bluetui iwd impala dhcpcd \
+	mpd mpc ncmpcpp mpv nsxiv sioyek firefox syncthing transmission tremc newsboat \
+	zsh zsh-syntax-highlighting neovim lf bat chafa ffmpeg ffmpegthumbnailer poppler-utils mediainfo-cli ImageMagick 7zip unzip \
+	dolphin kio-extras Thunar tumbler gvfs pcmanfm nautilus \
+	kvantum qt5ct qt6ct qt5-wayland qt6-wayland kf6-kconfig glib gsettings-desktop-schemas xfconf noto-fonts-emoji
+```
+What is needed to build the rest:
+```bash
+sudo xbps-install -y git stow base-devel curl meson ninja pkg-config cargo python3 python3-gobject \
+	scenefx-devel wlroots-devel cJSON-devel pcre2-devel libinput-devel libxkbcommon-devel pixman-devel libdrm-devel MesaLib-devel \
+	wayland-devel wayland-protocols pango-devel cairo-devel xcb-util-wm-devel \
+	gtk+3-devel gtk-layer-shell-devel libdbusmenu-gtk3-devel \
+	gtkmm-devel jsoncpp-devel fmt-devel spdlog chrono-date-devel libnl3-devel libmpdclient-devel libevdev-devel \
+	qt6-base-devel libX11-devel libXft-devel gd-devel ncurses
+```
+And for the hardware. This is for Intel; on AMD take `mesa-vulkan-radeon mesa-vaapi` instead.
+```bash
+sudo xbps-install -y linux-firmware mesa-vulkan-intel intel-video-accel sof-firmware
 ```
 
-## Keybindings
-Read through ~/.config/openbox/rc.xml for more shortcuts.  
-| Keybind | Function |
-| --- | --- |
-| `MOD` + `Enter` | Launch terminal (st) |
-| `MOD` + `Q` | Close window |
-| `MOD` + `{H,J,K,L}` | Move the window to {Left, Down, Up, Right} |
-| `MOD` + `Shift` + `{H,J,K,L}` | Resize the window |
-| `MOD` + `Shift` + `F` | Monocle a window |
-| `MOD` + `F` | Fullscreen a window |
-| `MOD` + `P` | Open app launcher |
-| `MOD` + `S` | List out the useful scripts in ~/.local/scipts/ in rofi |
-| `MOD` + `Shift` + `S` | Take Screenshot (using maim and slop) |
-| `MOD` + `R` | Open lf (terminal file manager) |
+The bar's clock and rofi need the language set in `/etc/locale.conf` to exist. The Void installer takes care of that. After a manual install, uncomment it (`en_US.UTF-8` by default) in `/etc/default/libc-locales` and run `sudo xbps-reconfigure -f glibc-locales`.
 
-Note: `MOD` is the windows key
-
-# Installation
-I am working on a script, but till it's done, you'll have to follow the steps manually. Create an issue if you encounter a problem.  
-### 1. Install the Dependencies  
-This command is for arch. You'll have to search the corresponding package names yourself for the package manager you use.  
+### 2. Dotfiles
+The folders come first: `stow` would otherwise turn a folder that doesn't exist yet, like `~/mus` or `~/.local/share`, into a link to this repo, and your files would end up in here.
 ```bash
-paru -S zsh zsh-syntax-highlighting neovim lf bat xorg-server xorg-xauth xorg-xinit openbox obconf lxappearance ueberzug redshift rofi firefox nsxiv sioyek mpv mpd ncmpcpp transmission-cli tremc-git gucharmap polybar plank xorg-xset xorg-xrdb xorg-xsetroot xorg-setxkbmap xclip maim slop dunst libnotify imagemagick xcolor xdo xdotool wmctrl light pamixer pulsemixer stow ffmpeg ffmpegthumbnailer cronie
+mkdir -p ~/{mus,dox/notes,dlds,vids/captures,pix/scrots,pix/walls/new,pix/assets} \
+	~/.config/{dwm,xfce4} ~/.local/{bin,state,repos/savar95x} ~/.local/run/{x11,pipewire} \
+	~/.local/share/{applications,cache,dbus-1/services,fonts,icons/hicolor,music/playlists,music/lyrics,plank,themes,xfce4,zsh}
+chmod 700 ~/.local/run
+git clone --depth 1 https://github.com/savar95x/dotfiles ~/.local/repos/savar95x/dotfiles
+cd ~/.local/repos/savar95x/dotfiles
+./stow.sh
 ```
-Search for packages in your package manager.  
-```bash
-$ apt search "<string you want to query>"
-$ xbps-query -Rs "<string you want to query>"
-$ pacman -Ss "<string you want to query>"
-```
-
-### 2. Clone the Repo
-Clone the repo into `~/.local/repos/`. Change this directory to your liking, but make sure it is somewhere organised.  
-```bash
-mkdir -p ~/.local/repos
-cd ~/.local/repos
-git clone https://github.com/savar95x/dotfiles
-cd dotfiles
-```
-
-### 3. Symlink Dotfiles
-This will backup conflicting configs and symlink my dots instead.  
-```bash
-./linkdots.sh
-```
-
-### 4. Build and install Binaries
-> [!IMPORTANT]
-> Build and install at least the **Terminal**, rest are optional  
-
-<details open>
-<summary><b>Terminal</b> (st)</summary>
-<br>
+If `stow` says that files are in the way, it has linked nothing: move those files away and run it again. `./linkdots.sh` does that for you, for a home that already has many configs.
 
 ```bash
-git clone https://github.com/savar95x/st
-cd st
-./compilest
-cd ..
-```
-
-</details>
-
-<details>
-<summary><b>auto-cpufreq</b></summary>
-<br>
-
-```bash
-git clone https://github.com/AdnanHodzic/auto-cpufreq
-cd auto-cpufreq
-./auto-cpufreq-installer
-cd ..
-```
-
-</details>
-
-<details>
-<summary><b>yt-dlp</b></summary>
-<br>
-
-```bash
-curl -LO https://github.com/yt-dlp/yt-dlp/releases/download/2024.12.23/yt-dlp
-chmod +x ./yt-dlp
-mv yt-dlp ~/.local/bin/
-```
-
-</details>
-
-<details>
-<summary><b>spotdl</b> (in a virtual env)</summary>
-<br>
-
-```bash
-python -m venv ~/.local/venv
-~/.local/venv/bin/python -m pip install --upgrade pip
-~/.local/venv/bin/pip install spotdl
-```
-
-</details>
-
-<details>
-<summary><b>gotop</b></summary>
-<br>
-
-```bash
-curl -LO https://github.com/cjbassi/gotop/releases/download/3.0.0/gotop_3.0.0_linux_amd64.tgz
-tar xvf gotop_3.0.0_linux_amd64.tgz
-chmod +x ./gotop
-mv gotop ~/.local/bin/
-rm gotop_3.0.0_linux_amd64.tgz
-```
-
-</details>
-
-<details>
-<summary>more</summary>
-<br>
-
-```bash
-sudo pacman -S hugo syncthing zed
-```
-
-</details>
-
-### 5. Drivers and Audio
-> [!NOTE]
-> Ignore this if you use user-friendly distros
-```bash
-sudo pacman -S xf86-input-libinput mesa vulkan-intel intel-media-driver
-```
-```bash
-sudo pacman -S pipewire wireplumber bluez bluez-utils sof-firmware
-```
-
-### 6. Theme, Icons and Fonts
-```bash
-mkdir -p ~/.local/share/themes
-ln -s ~/.local/share/themes ~/.themes
-mkdir -p ~/.local/share/icons
-ln -s ~/.local/share/icons ~/.icons
-mkdir -p ~/.local/share/fonts
-```
-<img height=50px src=.assets/chastity/numix-simp1e.png />  
-<br>
-
-Icon pack is [Numix circle](https://github.com/numixproject/numix-icon-theme-circle). Clone this into ~/.icons/  
-GTK theme is [Gruvbox Material](https://github.com/TheGreatMcPain/gruvbox-material-gtk). Clone this into \~/.theme/  
-Cursor is [Simp1e](https://www.gnome-look.org/p/1932768). Extract and copy this into \~/.icons/ as well.  
-
-Once copied, you can set these using `lxappearance`.  
-
-Openbox theme is mine. `cd` into `dotfiles/`.  
-```bash
-cp -r .assets/chastity/gruvopenbox ~/.themes/gruvbox
-```
-Set it using `obconf`.  
-
-The fonts I use are [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk), [Inter](https://fonts.google.com/specimen/Inter), and [Fragment Mono](https://uncut.wtf/monospace/fragment-mono/). Polybar icons are from [nerd fonts symbols](https://github.com/ryanoasis/nerd-fonts/releases/download/v3.3.0/NerdFontsSymbolsOnly.zip) and [font awesome](https://fontawesome.com/download). Make sure their files (.ttf or .otf) are extracted (somewhere) in ~/.local/share/fonts/  
-
-Run this once after extracting fonts  
-```bash
-fc-cache -fv
-```
-
-### 7. Notification Icons
-<div>
-<img width=20px src=.assets/icons/clock-solid.svg />  
-&nbsp;&nbsp;
-<img width=20px src=.assets/icons/camera-solid.svg />  
-&nbsp;&nbsp;
-<img width=20px src=.assets/icons/bolt-solid.svg />  
-&nbsp;&nbsp;
-<img width=20px src=.assets/icons/headphones-solid.svg />  
-&nbsp;&nbsp;
-<img width=20px src=.assets/icons/sun-solid.svg />  
-</div>
-<br>
-
-`cd` into the `dotfiles/` directory.  
-```bash
-mkdir -p ~/pix/assets
-cp -r .assets/icons ~/pix/assets/icons
-```
-This directory has been hardcoded for now, I am yet to update the scripts to use `$XDG_PICTURES_DIR` instead of `~/pix`.  
-You can of course change them yourself if you'd like.  
-
-### 8. Periodic Notifications (using cronjob)
-<img height=80px src=.assets/chastity/healthnotif.png />  
-
-Enable `cronie`.  
-```bash
-sudo systemctl enable cronie
-```
-Type `crontab -e` in the command-line and add the following line  
-```bash
-# periodic notifications
-30 * * * * ~/.local/scripts/health
-0 */2 * * * ~/.local/scripts/quote
-```
-For cron to be able send notifications, it needs the active session's dbus ID, which has been taken care of by producing `~/.dbus/Xdbus` while logging into openbox ;)  
-
-### 9. Change Default Shell to zsh
-```bash
-ln -s ~/.config/zsh/rc ~/.zshrc
 ln -s ~/.config/zsh/profile ~/.zprofile
-chsh -s /usr/bin/zsh
+ln -s ~/.config/zsh/rc ~/.zshrc
+ln -s ~/.local/share/themes ~/.themes
+ln -s ~/.local/share/icons ~/.icons
+export PATH="$HOME/.local/bin:$PATH"
 ```
-
-# Launching
-> [!CAUTION]
-> If your system somehow manages audio, you might consider commenting the `audio_server.sh` command in `~/.zprofile`  
-
-If you do not use a display manager, openbox should launch itself when you login from tty1 with zsh as the default shell.  
-If it doesn't, something might be wrong, check if you linked .zprofile.  
-You can try doing this though  
+A few files have my home in them. This puts yours there:
 ```bash
-[ -f ~/.xinitrc ] && mv ~/.xinitrc ~/.config.bak/
-ln -s ~/.config/x11/openbox ~/.xinitrc
+sed -i "s|/home/savar|$HOME|g" ~/.config/{gtk-2.0/gtkrc-2.0,gtk-3.0/bookmarks,mpv/mpv.conf,zsh/rc} ~/.local/scripts/watchvid
 ```
-Then run  
+
+### 3. Build
+mango, with the patch that hides the bar per tag (`SUPER`+`B`) and adds `SUPER`+`F`:
 ```bash
-startx
+git clone https://github.com/mangowm/mango ~/.local/repos/mangowc/mango
+cd ~/.local/repos/mangowc/mango
+git checkout -b pertag-bar 0.19.20
+git apply ~/.config/mango/patches/pertag-bar.patch
+meson setup build -Dprefix=/usr -Dbuildtype=release
+ninja -C build
+sudo ninja -C build install
+```
+waybar. The release doesn't know mango yet, so this is from git. It runs from this folder:
+```bash
+git clone https://github.com/Alexays/Waybar ~/.local/repos/waybar/Waybar
+cd ~/.local/repos/waybar/Waybar
+git checkout -b mango 3672eee0
+meson setup build -Dbuildtype=release -Dcava=disabled -Dtests=disabled
+ninja -C build
+```
+eww, for Wayland:
+```bash
+git clone https://github.com/elkowar/eww ~/.local/repos/misc/eww
+cd ~/.local/repos/misc/eww
+git checkout -b wayland 48f5aa8b379adf29da0b0bb9ca04164f65d8bdaa
+CARGO_TARGET_DIR=target cargo build --release --no-default-features --features=wayland
+install -Dm755 target/release/eww ~/.local/bin/eww
+```
+The colour picker, the area picker of the screenshots, and st:
+```bash
+make -C ~/.config/eww/picker install
+make -C ~/.config/mango/slurp install
+git clone https://github.com/savar95x/st ~/.local/repos/savar95x/st
+cd ~/.local/repos/savar95x/st && ./compilest
 ```
 
+### 4. Fonts, cursor, wallpaper
+```bash
+cd ~/.local/share/fonts
+get() { curl -fL -o "$1.zip" "$2" && unzip -qo "$1.zip" -d "$1" && rm "$1.zip"; }
+get geist https://github.com/vercel/geist-font/releases/download/1.5.1/geist-font-1.5.1.zip
+get inter https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
+get fragment-mono https://github.com/weiweihuanghuang/fragment-mono/releases/download/1.21/fragment-mono-1.21.zip
+get fontawesome https://github.com/FortAwesome/Font-Awesome/releases/download/7.0.1/fontawesome-free-7.0.1-desktop.zip
+get symbolsnerdfont https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/NerdFontsSymbolsOnly.zip
+curl -fL -o MaterialSymbolsRounded.ttf 'https://github.com/google/material-design-icons/raw/master/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf'
+fc-cache -f
+```
+The cursor is [Simp1e](https://gitlab.com/cursors/simp1e). The icons are for notifications.
+```bash
+cd ~/.local/repos/savar95x/dotfiles
+tar xf .assets/Simp1e.tar.xz -C ~/.local/share/icons
+mkdir -p ~/.local/share/icons/default
+printf '[Icon Theme]\nInherits=Simp1e\n' > ~/.local/share/icons/default/index.theme
+cp -r .assets/icons ~/pix/assets/
+cp mokhalad-musavi-Y3QO0bAC2gk-unsplash.jpg ~/pix/walls/new/
+```
+Each login picks a random picture from `~/pix/walls/new`.
 
+### 5. Theme
+Themes, icons and settings for GTK, Qt and KDE apps, then the defaults of the file managers:
+```bash
+cd ~/.local/repos/savar95x/dotfiles
+dbus-run-session make -C ~/.config/gruvbox install
+./setup-defaults.sh
+```
+`setup-defaults.sh` also restyles Firefox's menus, but Firefox makes its profile only when it first starts. So after step 7 open Firefox once, close it and run `./setup-defaults.sh` again. The colours of its bars are the theme [gruv](https://addons.mozilla.org/firefox/downloads/file/4682270/gruvbox_material_nvim-1.0.xpi).
 
-<!--
-### TODO
-- [ ] Improve install instructions
-- [ ] Add fonts, simp1e-cursor, gruvbox-material-gtk (via links and downloading).
-- [ ] Fix some shortcuts (like in file manager) being username dependent.
-- [ ] Add quality of life stuff like syncthing, downloader-cli, sof-firmware, spotdl (via links and downloading).
-- [ ] rofi -show window with hidden windows for quicknote/lofi_music to work
--->
+For Heroic, set `~/.config/gruvbox/heroic` as the custom themes path in its settings and pick gruvbox-hard.
 
-<!--
-- [ ] Check out [larbs](https://larbs.xyz) to realise how he does it.
-### Thanks
-- voldemort(pentest2k) from discord or [KT-Chovy](https://reddit.com/u/KT-Chovy) for bearing every small improvement I made with the rice
-- [Elkowar](https://github.com/elkowar/) for making me believe gruvbox can be aesthetic as well
-- [adi1090x](https://github.com/adi1090x/) for his rofi configs
--->
+### 6. System
+```bash
+sudo usermod -aG audio,video,input,network,bluetooth "$USER"
+sudo chsh -s /usr/bin/zsh "$USER"
+echo i2c-dev | sudo tee /etc/modules-load.d/i2c.conf # brightness of an external screen
+for s in dbus elogind acpid bluetoothd iwd dhcpcd; do sudo ln -sfn /etc/sv/$s /var/service/$s; done
+```
+For a laptop: closing the lid locks the screen, mutes the speakers and sleeps. [This script](setup-system.sh) adds three small files to `/etc` for it:
+```bash
+sudo ~/.local/repos/savar95x/dotfiles/setup-system.sh
+```
+Wifi is done by iwd. If `wpa_supplicant` runs too, turn it off last, since you may be online through it:
+```bash
+sudo rm -f /var/service/wpa_supplicant
+```
+The bar looks for the wifi card `wlan0`. If `ip link` calls yours something else, change `interface` in `~/.config/waybar/config.jsonc`. Or keep the old names, like I do: add `net.ifnames=0` to `GRUB_CMDLINE_LINUX` in `/etc/default/grub` and run `sudo update-grub`.
 
-**todo for myself**  
-push transmission-daemon and redshift config from older laptop  
-also, backup the hugo precompile directory somehow  
+### 7. Log in
+Reboot and log in on tty1. mango starts by itself, with sound, the bar and the wallpaper. For wifi press `SUPER`+`SHIFT`+`W`, and for all the keys `SUPER`+`/`.
+
+Things that are about my laptop, to change if yours differs:
+- [monitor.conf](configs/.config/mango/monitor.conf): a 1920x1200 screen called `eDP-1`, and one on HDMI. `mmsg get all-monitors` shows yours.
+- `xkb_rules_layout` in [config.conf](configs/.config/mango/config.conf): a US keyboard, with Caps Lock as Escape.
+- the brightness of the laptop's own screen is changed by `acpid`; [bright](configs/.config/mango/scripts/bright) only shows it, and does the changing for an external screen. If the keys show a number that never moves, `light -A 5` and `light -U 5` do it by hand: put them in [bind.conf](configs/.config/mango/bind.conf).
+
+### Extras
+None of the rest depends on these.
+- [auto-cpufreq](https://github.com/AdnanHodzic/auto-cpufreq), for the battery: clone it and run `sudo ./auto-cpufreq-installer`
+- [Zed](https://zed.dev): `curl -f https://zed.dev/install.sh | sh`. Its theme and settings are already here
+- `earlyoom` and `chrony`: install them and link their services like in step 6
+- `~/.config/etc` has old system configs (iwd, hostapd, X11) that I look things up in
+
+### Updating
+```bash
+cd ~/.local/repos/savar95x/dotfiles && git pull --rebase --autostash && ./stow.sh
+dbus-run-session make -C ~/.config/gruvbox install
+```
+If a Qt update breaks the small Kvantum plugin, apps fall back to plain Kvantum. `make -C ~/.config/gruvbox places` builds it again.
+
+# Keys
+`SUPER` is the windows key. `SUPER`+`/` shows all of them, and you can search in it. It reads [bind.conf](configs/.config/mango/bind.conf), so it is always up to date. These are the ones to start with:
+
+| Key | What it does |
+| --- | --- |
+| `SUPER`+`/` | every key |
+| `SUPER`+`Enter` | terminal |
+| `SUPER`+`P` | launcher |
+| `SUPER`+`SHIFT`+`E` | control center |
+| `SUPER`+`V` | clipboard history |
+| `SUPER`+`S` | list of my [scripts](scripts/.local/scripts) |
+| `SUPER`+`SHIFT`+`S` | screenshot: click a window or drag an area. Add `CTRL` for the whole screen |
+| `SUPER`+`R` / `M` | lf / ncmpcpp |
+| `SUPER`+`SHIFT`+`W` / `B` / `M` / `G` | wifi / bluetooth / volume / processes |
+| `SUPER`+`SHIFT`+`C` | close the window |
+| `SUPER`+arrows, or `SUPER`+`J` / `K` | focus the window there, or the next / previous one |
+| `SUPER`+`SHIFT`+arrows | swap with the window there |
+| `SUPER`+`SHIFT`+`Space` | float, or back into the layout |
+| `SUPER`+drag | swap windows, or move one that floats. The right button resizes |
+| `SUPER`+`H` / `L` | narrower / wider |
+| `SUPER`+`I` / `D` | one more / one fewer window on the main side |
+| `ALT`+`S` | swap with the main window |
+| `SUPER`+`X` | minimize. Add `SHIFT` to bring it back |
+| `SUPER`+`N` | next layout: tile, scroller, monocle |
+| `SUPER`+`F` | monocle without the bar |
+| `SUPER`+`B` | hide the bar on this tag |
+| `ALT`+`F` | fullscreen |
+| `SUPER`+`A` | every window gets a letter: press it to go there |
+| `SUPER`+`W` | all tags at once, with windows you can drag between them |
+| ``SUPER``+`` ` `` | a hidden tag. Add `SHIFT` to put the window there |
+| `SUPER`+`1`...`9` | go to a tag. Add `SHIFT` to send the window there |
+| `SUPER`+`SHIFT`+`Backspace` | lock |
+| `SUPER`+`CTRL`+`SHIFT`+`R` | reload the config |
+| `SUPER`+`SHIFT`+`CTRL`+`Q` | log out |
+
+On the bar: left click opens a panel, right click opens the full app, and scrolling changes the tag, song, brightness or volume.

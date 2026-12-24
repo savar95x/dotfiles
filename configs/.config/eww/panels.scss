@@ -55,22 +55,37 @@ $hairline: 1px solid rgba($fg, 0.06);
 }
 .names .day { font-size: 12px; min-height: 26px; color: $muted; }
 
-// --- Notifications: one column of text beside the icons, no boxes and no lines ---
-.history { border-top: $hairline; }
-.history-head { min-height: 48px; padding: 0 20px; }
-.heading { font-weight: 600; }
+// --- Clipboard and notifications: a window each, with one header and a list that opens under it ---
+.below { margin-top: 8px; }
+.head {
+  min-height: 72px;
+  padding: 0 20px;
+  border-radius: 4px;
+  transition: background-color $out;
+  &:hover { background-color: over($popup); transition-duration: 30ms; .chevron { color: $fg; } }
+  &:active { background-color: down($popup); transition: none; }
+}
+.chevron { font-family: "font awesome 7 free"; font-weight: 900; font-size: 11px; color: $muted; transition: color $out; }
+.acts { margin-right: 38px; }
 .clear {
+  min-height: 40px;
+  padding: 0 8px; // they touch: a click between them would fold the list
   label { font-size: 12px; color: rgba($muted, 0.85); }
   &:hover label { color: $fg; }
 }
-.notes { padding-bottom: 14px; }
-// the hover is a rounded shape around one message, not a band across the panel
-.row { min-height: 54px; margin: 0 10px; padding: 0 10px; border-radius: 5px; transition: background-color $out; }
-.open .row { padding: 10px 10px 12px 10px; background-color: $popup-open; }
-.note-text { margin-right: 26px; } // the cross has its own place, it never covers text
-.note-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
-.when { font-size: 12px; color: rgba($muted, 0.85); }
-.about { margin-top: 3px; }
+// the space opens first (the revealer), then the rows fade in whole
+.body { padding: 2px 0 10px 0; }
+.body, .bits { opacity: 0; transition: opacity 90ms ease-out; }
+.body.shown { opacity: 1; transition: opacity 160ms ease-out 80ms; }
+.bits.shown { opacity: 1; transition: opacity 140ms ease-out 60ms; }
+
+// --- Rows: a picture, a name, one line of text and the time ---
+// the hover is a rounded shape around one row, not a band across the panel
+.row { min-height: 64px; margin: 0 10px; padding: 0 10px; border-radius: 5px; transition: background-color $out; }
+.note-text { margin-right: 60px; } // the time and the cross have their own place
+.note-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+.line { font-size: 13px; color: $muted; }
+.time { font-size: 12px; color: rgba($muted, 0.85); margin: 0 20px; transition: opacity $out; }
 .notif-pic {
   min-width: 28px;
   min-height: 28px;
@@ -81,8 +96,7 @@ $hairline: 1px solid rgba($fg, 0.06);
   &.urgent .glyph { color: $alert; }
   &.photo { background-size: cover; border-radius: 4px; }
 }
-
-// Hidden until the pointer is on the row
+// in the place of the time while the pointer is on the row
 .cross {
   min-width: 28px;
   min-height: 28px;
@@ -91,10 +105,30 @@ $hairline: 1px solid rgba($fg, 0.06);
   opacity: 0;
   transition: opacity $out, background-color $out;
   .glyph { font-size: 12px; color: $muted; }
+  &:hover { background-color: mix($alert, $popup-tile, 20%); .glyph { color: $alert; } }
+  &:active { background-color: mix($alert, $popup-tile, 34%); }
 }
-.open .cross { margin-top: 6px; }
-.notif:hover { .row { background-color: over($popup); transition-duration: 30ms; } .cross { opacity: 1; transition-duration: 30ms; } }
-.notif.open:hover .row { background-color: over($popup-open); }
+.notif:hover {
+  .row { background-color: over($popup); transition-duration: 30ms; }
+  .cross { opacity: 1; transition-duration: 30ms; }
+  .time { opacity: 0; transition-duration: 30ms; }
+}
 .notif .row:active { background-color: down($popup); transition: none; }
-.notif .cross:hover { background-color: mix($alert, $popup-tile, 20%); .glyph { color: $alert; } }
-.notif .cross:active { background-color: mix($alert, $popup-tile, 34%); }
+
+// how high a long list is
+.room { transition: min-height 200ms cubic-bezier(0.215, 0.61, 0.355, 1); }
+
+// An open row and its messages are one shape
+.open .row { background-color: $popup-open; border-radius: 5px 5px 0 0; }
+.notif.open:hover .row { background-color: over($popup-open); }
+.bits { margin: 0 10px; padding: 2px 0 8px 0; background-color: $popup-open; border-radius: 0 0 5px 5px; }
+.bit-body { padding: 7px 14px 7px 52px; }
+.bit { transition: opacity 110ms ease-out; .when { transition: opacity $out; } }
+.bit.gone { opacity: 0; }
+// the cross of the group shows for the whole group, this one only for its own message
+.notif .bit .cross { margin: 1px 6px 0 0; opacity: 0; }
+.notif .bit:hover { .cross { opacity: 1; } .when { opacity: 0; transition-duration: 30ms; } }
+.bit-title { font-size: 13px; font-weight: 500; }
+.bit-text { font-size: 13px; }
+.bit-title + .bit-text { color: $muted; }
+.when { font-size: 12px; color: rgba($muted, 0.85); }

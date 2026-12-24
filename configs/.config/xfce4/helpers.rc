@@ -1,0 +1,3 @@
+# Thunar: which terminal "Open Terminal Here" and terminal apps use
+TerminalEmulator=term
+FileManager=dolphin

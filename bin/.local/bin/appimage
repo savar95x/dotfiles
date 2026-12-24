@@ -1,0 +1,9 @@
+#!/bin/sh
+# appimage NAME [ARG...]    run the newest ~/.local/bin/NAME*.AppImage
+# For .desktop files and lf, so that they survive an update that changes the version in the file name.
+name=$1
+[ "$name" ] || { echo "usage: appimage NAME [ARG...]" >&2; exit 1; }
+shift
+app=$(ls -t "$HOME/.local/bin/$name"*.AppImage 2> /dev/null | head -n 1)
+[ "$app" ] || { notify-send -a scripts "$name" "There is no $name*.AppImage in ~/.local/bin"; exit 1; }
+exec "$app" "$@"

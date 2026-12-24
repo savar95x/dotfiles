@@ -1,0 +1,34 @@
+#!/bin/sh
+# media toggle|next|prev|stop    for the media keys
+#
+# A browser or player that is playing goes first (they all speak MPRIS on D-Bus), then mpd.
+# With nothing playing, "toggle" resumes what was paused with it last.
+state="${XDG_RUNTIME_DIR:-/tmp}/media-last"
+
+players() { busctl --user --list 2>/dev/null | awk '$1 ~ /^org\.mpris\.MediaPlayer2\./ { print $1 }'; }
+status() { busctl --user get-property "$1" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus 2>/dev/null | cut -d'"' -f2; }
+call() { busctl --user call "$1" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player "$2" >/dev/null 2>&1; }
+
+target=
+for p in $(players); do
+	[ "$(status "$p")" = Playing ] && target=$p && break
+done
+if [ -z "$target" ] && ! mpc status 2>/dev/null | grep -q '^\[playing\]'; then
+	last=$(cat "$state" 2>/dev/null)
+	[ "$last" ] && [ "$(status "$last")" = Paused ] && target=$last
+fi
+
+if [ "$target" ]; then
+	printf '%s\n' "$target" > "$state"
+	case "$1" in
+		toggle) call "$target" PlayPause ;;
+		next) call "$target" Next ;;
+		prev) call "$target" Previous ;;
+		stop) call "$target" Stop ;;
+	esac
+else
+	rm -f "$state"
+	case "$1" in
+		toggle | next | prev | stop) mpc -q "$1" ;;
+	esac
+fi

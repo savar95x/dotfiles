@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ungoogled Chromium
+GenericName=Web browser
+Comment=Chromium without Google
+Icon=chromium
+Categories=Network;WebBrowser;
+Exec=appimage ungoogled-chromium %U
+Terminal=false
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;

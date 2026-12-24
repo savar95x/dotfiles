@@ -1,0 +1,65 @@
+/* More room in lists and menus, like in the Qt theme */
+treeview.view header button { padding: 5px 8px; }
+menu menuitem, .menu menuitem, .context-menu menuitem { min-height: 20px; padding: 5px 10px; border-radius: 4px; }
+menu, .menu, .context-menu { padding: 5px; }
+menubar > menuitem { padding: 5px 9px; border-radius: 4px; }
+
+/* What is selected: our blue, under dark text. Thunar paints these two colours itself */
+@define-color theme_selected_bg_color #7daea3;
+@define-color theme_unfocused_selected_bg_color #7daea3;
+.view:selected, .view:selected:focus, iconview:selected, iconview:selected:focus,
+treeview.view:selected, treeview.view:selected:focus, treeview.view:selected:backdrop { background-color: #7daea3; color: #1c1c1c; }
+
+/* As large as in Dolphin and Waybar. gtk3-files gives PCManFM its class */
+.thunar, .pcmanfm { font-size: 15px; font-weight: 500; }
+
+/* Bars and sidebars are one step lighter than the files, like in Dolphin */
+window > box > menubar, window > box > toolbar, window > grid > menubar, window > grid > toolbar, .thunar menubar, .thunar toolbar,
+.thunar .sidebar, paned > box:not(:last-child) { background-color: @sidebar_bg_color; }
+statusbar frame, statusbar frame > border { border: none; }
+
+/* Sidebars of file managers (Thunar, PCManFM, Nemo): rounded rows, away from the edges.
+   A list row has no margin, but its background can stop at a transparent border. */
+.sidebar treeview.view, .places-treeview.view, paned > box:not(:last-child) > scrolledwindow treeview.view {
+	-GtkTreeView-vertical-separator: 12;
+	background-color: @sidebar_bg_color;
+}
+paned > box:not(:last-child) > scrolledwindow treeview.view { -GtkTreeView-vertical-separator: 8; -GtkTreeView-horizontal-separator: 16; }
+/* Where you are is only a lighter row. The blue is for the files you selected */
+.sidebar treeview.view:selected, .sidebar treeview.view:selected:focus, .sidebar treeview.view:selected:backdrop,
+.places-treeview.view:selected, .places-treeview.view:selected:focus, .places-treeview.view:selected:backdrop,
+paned > box:not(:last-child) > scrolledwindow treeview.view:selected, paned > box:not(:last-child) > scrolledwindow treeview.view:selected:focus,
+paned > box:not(:last-child) > scrolledwindow treeview.view:selected:backdrop,
+placessidebar row:selected, .sidebar row:selected, stacksidebar row:selected { background-color: #333333; color: @view_fg_color; }
+.sidebar treeview.view:selected, .sidebar treeview.view:selected:focus, .sidebar treeview.view:hover:not(:selected):not(:backdrop),
+.places-treeview.view:selected, .places-treeview.view:selected:focus, .places-treeview.view:hover:not(:selected):not(:backdrop),
+paned > box:not(:last-child) > scrolledwindow treeview.view:selected, paned > box:not(:last-child) > scrolledwindow treeview.view:selected:focus,
+paned > box:not(:last-child) > scrolledwindow treeview.view:hover:not(:selected):not(:backdrop) {
+	border: 0 solid transparent;
+	border-width: 1px 6px;
+	border-radius: 11px / 6px;
+	background-clip: padding-box;
+}
+
+/* The list of files in Thunar: higher rows and some room beside every column. For PCManFM see gtk3-files */
+.thunar .standard-view treeview.view { -GtkTreeView-vertical-separator: 8; -GtkTreeView-horizontal-separator: 14; }
+
+/* What is selected stops short of the edges, like in Dolphin. gtk3-files rounds its corners */
+.standard-view { padding: 0 8px; background-color: @view_bg_color; }
+
+/* Thunar multiplies the selected icon with this colour: white leaves it as it is */
+.thunar .standard-view .view:not(treeview):selected, .thunar .standard-view .view:not(treeview):active { background-color: white; }
+
+/* It also paints what is selected itself, at half strength when the window is not in front. The same blue under
+   that keeps it one colour, so the dark text is readable in both. A colour would not do: Thunar sets that itself */
+.thunar .standard-view treeview.view:selected { background-image: image(#7daea3); }
+/* Not possible for icons, so there the text turns cream instead */
+.thunar .standard-view .view:not(treeview):selected:backdrop { color: @view_fg_color; }
+
+/* No glow at the end of a list */
+scrolledwindow overshoot.top, scrolledwindow overshoot.bottom, scrolledwindow overshoot.left, scrolledwindow overshoot.right,
+scrolledwindow overshoot.top:backdrop, scrolledwindow overshoot.bottom:backdrop, scrolledwindow overshoot.left:backdrop, scrolledwindow overshoot.right:backdrop { background: none; }
+
+/* Readable: names of columns, and the empty part of a bar */
+treeview.view header button, treeview.view header button:not(:hover) { color: #a89984; }
+scale trough, progressbar trough, levelbar trough block.empty { background-color: #3b3933; }

@@ -1,0 +1,88 @@
+/* Heroic in the colours of design.md. Made for 3.0, where nearly everything follows these variables */
+body.gruvbox-hard {
+  --neutral-01: #0e0e0e; --neutral-02: #151515; --neutral-03: #2c2c2c; --neutral-04: #3a3836;
+  --neutral-05: #a89984; --neutral-06: #cdbb95; --neutral-07: #ebdbb2; --neutral-08: #ebdbb2;
+
+  --color-neutral-50: #ebdbb2; --color-neutral-100: #ebdbb2; --color-neutral-200: #cdbb95; --color-neutral-300: #a89984;
+  --color-neutral-400: #877b6b; --color-neutral-500: #504c48; --color-neutral-600: #3a3836; --color-neutral-700: #2c2c2c;
+  --color-neutral-800: #242424; --color-neutral-900: #151515; --color-neutral-950: #0e0e0e;
+
+  /* surfaces */
+  --background: #1c1c1c;
+  --background-darker: #151515;
+  --background-lighter: #242424;
+  --body-background: #151515;
+  --current-background: #151515;
+  --gradient-body-background: #151515;
+  --panel-base: #151515;
+  --panel-surface: #1c1c1c;
+  --panel-background: #1c1c1c;
+  --panel-glass: #1c1c1c;
+  --panel-border: #302e2c;
+  --panel-divider: #302e2c;
+  --bg-surface-raised: #242424;
+  --input-background: #242424;
+  --search-bar-background: #1c1c1c;
+  --search-bar-border: #302e2c;
+  --modal-background: #202020;
+  --modal-border: #3a3836;
+  --eighty-percent-black: rgba(14, 14, 14, 0.8);
+  --modal-backdrop: rgba(14, 14, 14, 0.8);
+  --gamecard-title-color: rgba(14, 14, 14, 0.8);
+  --gradient-gamecard: linear-gradient(180deg, rgba(14, 14, 14, 0.4) 2%, rgba(14, 14, 14, 0.8) 45%);
+  --controller-hints-background: transparent;
+  --divider: #302e2c;
+  --icons-background: #1c1c1c;
+  --card-button-surface: rgba(44, 44, 44, 0.92);
+  --scrim-color: #0e0e0e;
+
+  /* text */
+  --on-panel: #ebdbb2; --on-panel-muted: #a89984; --on-panel-faint: #877b6b;
+  --on-nav: #ebdbb2; --on-nav-muted: #a89984; --on-nav-strong: #ebdbb2; --on-nav-accent: #ebdbb2;
+  --on-panel-link: #7daea3;
+  --text-default: #ebdbb2; --text-secondary: #a89984; --text-tertiary: #1c1c1c; --text-quartenary: #877b6b;
+  --text-hover: #ebdbb2; --text-title: #ebdbb2; --text-brand: #cdbb95;
+  --link-highlight: #7daea3;
+  --ink-on-overlay: #ebdbb2;
+
+  /* the bar on the left */
+  --navbar-background: #1c1c1c;
+  --navbar-active-background: #2c2c2c;
+  --navbar-accent: #cdbb95;
+  --navbar-active: #ebdbb2;
+  --navbar-inactive: #a89984;
+  --sidebar-item-hover-bg: #242424;
+
+  /* cream is the accent */
+  --brand-primary: #cdbb95; --brand-primary-hover: #ebdbb2;
+  --brand-primary-tint-01: #ebdbb2; --brand-primary-tint-02: #dccba4; --brand-primary-tint-03: #cdbb95;
+  --brand-secondary: #cdbb95; --brand-secondary-hover: #ebdbb2;
+  --accent: #cdbb95; --accent-overlay: #ebdbb2;
+  --primary: #cdbb95; --primary-hover: #ebdbb2; --primary-active: #ebdbb2; --secondary: #cdbb95;
+  --gradient-brand: #cdbb95;
+  --primary-button: #cdbb95; --play-button: #cdbb95;
+  --secondary-button: #2c2c2c; --secondary-button-overlay: #363531; --install-button: #2c2c2c;
+  --success-button: #a3ae6d;
+  --disabled-button: #242424; --disabled-button-overlay: #2c2c2c;
+  --icon-disabled: #6e665a;
+  --action-icon: #a89984; --action-icon-hover: #ebdbb2; --action-icon-active: #ebdbb2;
+
+  /* other colours only say how something is */
+  --status-success: #a3ae6d; --status-success-hover: #b4be80;
+  --status-warning: #d1a866; --status-warning-hover: #dcb87c;
+  --status-danger: #d57b76; --status-danger-hover: #e08f8a;
+  --status-info: #7daea3; --status-info-hover: #90bdb3;
+  --success: #a3ae6d; --success-hover: #b4be80; --danger: #d57b76; --danger-hover: #e08f8a;
+
+  --osk-background: #151515; --osk-button-background: #242424; --osk-button-border: #302e2c;
+
+  --radius-xs: 4px; --radius-sm: 4px; --radius-md: 5px; --radius-lg: 5px; --radius-xl: 5px;
+  --alphabet-filter-border-radius: 4px;
+}
+
+/* the shade over the picture of a game, which is a fixed navy */
+body.gruvbox-hard .gamePage__scrim {
+  background:
+    linear-gradient(180deg, rgba(14, 14, 14, 0.34), rgba(14, 14, 14, 0.52) 55%, rgba(14, 14, 14, 0.8)),
+    linear-gradient(90deg, rgba(14, 14, 14, 0.72) 0%, rgba(14, 14, 14, 0.55) 50%, transparent 85%);
+}

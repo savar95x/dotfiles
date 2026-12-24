@@ -7,44 +7,44 @@ set adjust-open width
 map <C-Tab> toggle_statusbar
 set guioptions ""
 
-# Gruvbox
-set notification-error-bg       "#202020" # bg
-set notification-error-fg       "#EA6962" # bright:red
-set notification-warning-bg     "#202020" # bg
-set notification-warning-fg     "#D8A657" # bright:yellow
-set notification-bg             "#202020" # bg
-set notification-fg             "#A9B665" # bright:green
+# The colours of design.md
+set notification-error-bg       "#151515"
+set notification-error-fg       "#d57b76"
+set notification-warning-bg     "#151515"
+set notification-warning-fg     "#d1a866"
+set notification-bg             "#151515"
+set notification-fg             "#ebdbb2"
 
-set completion-bg               "#504945" # bg2
-set completion-fg               "#ebdbb2" # fg
-set completion-group-bg         "#3c3836" # bg1
-set completion-group-fg         "#928374" # gray
-set completion-highlight-bg     "#89B482" # bright:blue
-set completion-highlight-fg     "#504945" # bg2
+set completion-bg               "#1c1c1c"
+set completion-fg               "#ebdbb2"
+set completion-group-bg         "#242424"
+set completion-group-fg         "#a89984"
+set completion-highlight-bg     "#7daea3"
+set completion-highlight-fg     "#1c1c1c"
 
 # Define the color in index mode
-set index-bg                    "#504945" # bg2
-set index-fg                    "#ebdbb2" # fg
-set index-active-bg             "#89B482" # bright:blue
-set index-active-fg             "#504945" # bg2
+set index-bg                    "#1c1c1c"
+set index-fg                    "#ebdbb2"
+set index-active-bg             "#7daea3"
+set index-active-fg             "#1c1c1c"
 
-set inputbar-bg                 "#202020" # bg
-set inputbar-fg                 "#ebdbb2" # fg
+set inputbar-bg                 "#151515"
+set inputbar-fg                 "#ebdbb2"
 
-set statusbar-bg                "#504945" # bg2
-set statusbar-fg                "#ebdbb2" # fg
+set statusbar-bg                "#1c1c1c"
+set statusbar-fg                "#ebdbb2"
 
-set highlight-color             "#D8A657" # bright:yellow
-set highlight-active-color      "#e78a4e" # bright:orange
+set highlight-color             "#d1a866"
+set highlight-active-color      "#7daea3"
 
-set default-bg                  "#202020" # bg
-set default-fg                  "#ebdbb2" # fg
+set default-bg                  "#151515"
+set default-fg                  "#ebdbb2"
 set render-loading              true
-set render-loading-bg           "#202020" # bg
-set render-loading-fg           "#ebdbb2" # fg
+set render-loading-bg           "#151515"
+set render-loading-fg           "#ebdbb2"
 
 # Recolor book content's color
-set recolor-lightcolor          "#202020" # bg
-set recolor-darkcolor           "#ebdbb2" # fg
+set recolor-lightcolor          "#151515"
+set recolor-darkcolor           "#ebdbb2"
 set recolor                     "true" # Uses the dark mode by default
 # set recolor-keephue             true      # keep original color

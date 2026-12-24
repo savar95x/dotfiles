@@ -1,25 +1,17 @@
-/* Gruvbox, extra hard. Surfaces are one step above the terminal (#151515); same as eww/eww.scss. */
+/* The surfaces of the control center, by the names of eww/eww.scss. Only the outline is brighter, because this
+   floats alone over dark windows. Extra-hard gruvbox, see design.md. */
 
 * {
-    background:     #1C1C1C;
-    background-alt: #272727;
-    raised:         #353535;
-    line:           #4A4643;
-    foreground:     #EBDBB2;
-    muted:          #A89984;
-    dim:            #7C6F64;
-    selected:       #A89984;
-    active:         #A3AE6D;
-    urgent:         #D57B76;
-
-    black:          #151515;
-    brightgrey:     #7C6F64;
-    darkgrey:       #282828;
-    red:            #D57B76;
-    green:          #A3AE6D;
-    yellow:         #CAA264;
-    blue:           #7DAEA3;
-    magenta:        #CB8E9E;
-    cyan:           #8DAF87;
-    white:          #EBDBB2;
+    background: #151515;  /* the panel */
+    card:       #1C1C1C;
+    edge:       #262524;  /* the faint edge of a card */
+    tile:       #2C2C2C;
+    line:       #4A4643;
+    foreground: #EBDBB2;
+    muted:      #A89984;
+    dim:        #8A7F70;
+    fill:       #CDBB95;
+    ink:        #1C1C1C;
+    active:     #7DAEA3;
+    urgent:     #D57B76;
 }

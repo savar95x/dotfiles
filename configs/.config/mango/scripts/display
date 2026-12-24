@@ -1,0 +1,17 @@
+#!/bin/sh
+# The screen key: which screens to use when a monitor is plugged in
+laptop=$(wlr-randr | awk '/^eDP/ { print $1; exit }')
+other=$(wlr-randr | awk '/^[^ ]/ && !/^eDP/ { print $1; exit }')
+if [ -z "$other" ]; then
+	wlr-randr --output "$laptop" --on # in case it was off when the monitor was unplugged
+	notify-send -a scripts "Screens" "No monitor is plugged in"
+	exit
+fi
+
+choice=$(printf 'Both\nOnly the monitor\nOnly the laptop\n' | rofi -dmenu -i -p Screens -theme-str 'listview { lines: 3; }') || exit
+# the one that stays goes on first, so there is always a screen
+case "$choice" in
+	Both) wlr-randr --output "$laptop" --on --output "$other" --on ;;
+	"Only the monitor") wlr-randr --output "$other" --on && wlr-randr --output "$laptop" --off ;;
+	"Only the laptop") wlr-randr --output "$laptop" --on && wlr-randr --output "$other" --off ;;
+esac

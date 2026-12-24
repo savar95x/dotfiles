@@ -1,0 +1,11 @@
+#!/bin/sh
+# torrents [FILE|MAGNET...]    add these, then show tremc. Starts the daemon if it isn't running
+if ! transmission-remote -si > /dev/null 2>&1; then
+	transmission-daemon
+	for _ in 1 2 3 4 5 6 7 8 9 10; do
+		transmission-remote -si > /dev/null 2>&1 && break
+		sleep 0.3
+	done
+fi
+for t; do transmission-remote -a "$t"; done
+exec tremc -X

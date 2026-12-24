@@ -1,0 +1,27 @@
+/* satty in the colours of design.md */
+* { font-family: "Geist"; }
+.outer_box, .toolbar { background-color: #151515; color: #ebdbb2; }
+.inner_box { background-color: #0e0e0e; }
+.toolbar { padding: 8px; }
+
+.toolbar button {
+	color: #a89984;
+	background: none;
+	border: none;
+	box-shadow: none;
+	border-radius: 4px;
+}
+.toolbar button:hover { background-color: #202020; color: #ebdbb2; }
+.toolbar button:active { background-color: #2a2a2a; }
+.toolbar button:checked, .toolbar button.editing { background-color: #2c2c2c; color: #ebdbb2; }
+.toolbar button:focus-visible { outline: 1px solid #7daea3; }
+.toolbar separator { background-color: #302e2c; }
+
+entry, spinbutton { background-color: #0e0e0e; color: #ebdbb2; border-radius: 4px; }
+popover > contents, tooltip, window.dialog {
+	background-color: #202020;
+	color: #ebdbb2;
+	border: 1px solid #3a3836;
+	border-radius: 5px;
+}
+.toast { background-color: #202020; color: #ebdbb2; border-radius: 5px; }

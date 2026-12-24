@@ -1,6 +1,6 @@
 #!/bin/sh
 ## default programs
-export TERMINAL="st" # overwritten in rc if session=wayland
+export TERMINAL="term" # ~/.local/bin/term: foot on Wayland, st on X11
 export EDITOR="nvim"
 export VISUAL="$TERMINAL -e $EDITOR"
 export BROWSER="firefox"

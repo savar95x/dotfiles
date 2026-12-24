@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Fritchii
+GenericName=Switch emulator
+Comment=Nintendo Switch emulator
+Icon=fritchii
+Categories=Game;Emulator;Qt;
+Exec=appimage Fritchii %f
+Terminal=false
+StartupWMClass=lichii
+MimeType=application/x-nx-nro;application/x-nx-nso;application/x-nx-nsp;application/x-nx-xci;

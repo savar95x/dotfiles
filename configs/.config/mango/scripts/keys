@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+# keys          show every key of mango in rofi, to search
+# keys print    the same as plain text
+#
+# Made from bind.conf each time it opens, so it is never out of date. How to describe a key: see the top of bind.conf
+import html, os, re, subprocess, sys
+
+FILE = os.path.expanduser("~/.config/mango/bind.conf")
+KEYS = {
+    "return": "Enter", "backspace": "Backspace", "slash": "/", "backslash": "\\", "grave": "`", "space": "Space",
+    "bracketleft": "[", "bracketright": "]", "tab": "Tab", "print": "Print",
+    "btn_left": "left button", "btn_right": "right button", "btn_middle": "middle button",
+    "xf86monbrightnessup": "Brightness up", "xf86monbrightnessdown": "Brightness down",
+    "xf86audioraisevolume": "Volume up", "xf86audiolowervolume": "Volume down", "xf86audiomute": "Mute",
+    "xf86audiomicmute": "Mic mute", "xf86audioplay": "Play", "xf86audionext": "Next", "xf86audioprev": "Previous",
+    "xf86audiostop": "Stop", "xf86display": "Screen", "xf86touchpadtoggle": "Touchpad", "xf86favorites": "Star",
+    "xf86selectivescreenshot": "Screenshot", "xf86calculator": "Calculator",
+}
+ARROWS = {"left": "←", "right": "→", "up": "↑", "down": "↓"}
+MODS = ["super", "ctrl", "alt", "shift"]
+
+
+def key_name(kind, key):
+    k = key.lower()
+    if kind == "axisbind":
+        return "scroll " + ARROWS[k]
+    if k in ARROWS:
+        return ARROWS[k]
+    return KEYS.get(k) or (key.upper() if len(key) == 1 else key)
+
+
+def read():
+    """[(section, [(what, [(mods, key), ...]), ...]), ...]"""
+    sections, what, group = [], None, None
+    for line in open(FILE):
+        line = line.strip()
+        if line.startswith("## "):
+            sections.append((line[3:], []))
+            what = None
+        elif line.startswith("#: "):
+            what, group = line[3:], None
+        elif not line:
+            what = None
+        m = re.match(r"(bind[a-z]*|mousebind|axisbind|gesturebind)\s*=\s*(.*)", line)
+        if not m:
+            continue
+        kind, a = m[1], [p.strip() for p in m[2].split(",")]
+        if kind == "gesturebind":
+            mods, key, rest = a[0], f"{a[2]} fingers {ARROWS.get(a[1].lower(), a[1])}", a[3:]
+        else:
+            mods, key, rest = a[0], key_name(kind, a[1]), a[2:]
+        if key.startswith("code:") and what:
+            continue
+        mods = tuple(x for x in MODS if x in mods.lower().split("+"))
+        if not sections:
+            sections.append(("Other", []))
+        if what is None or group is None:
+            group = (what or ",".join(rest).strip(","), [])
+            sections[-1][1].append(group)
+        group[1].append((mods, key))
+    return sections
+
+
+def combos(binds):
+    """Super+1 … Super+9 becomes Super + 1 … 9, and the four arrows share their modifiers"""
+    by_mods = {}
+    for mods, key in binds:
+        by_mods.setdefault(mods, []).append(key)
+    out = []
+    for mods, keys in by_mods.items():
+        if keys == list("123456789"):
+            keys = ["1 … 9"]
+        gesture = re.match(r"\d fingers ", keys[0])
+        for prefix in (gesture[0] if gesture else None, "scroll "):
+            if prefix and all(k.startswith(prefix) for k in keys):
+                keys = [prefix + " ".join(k[len(prefix):] for k in keys)]
+        if len(keys) > 1:
+            if all(k in ARROWS.values() for k in keys):
+                keys = [" ".join(sorted(keys, key="←↓↑→".index))]
+            else:
+                keys = [" or ".join(keys)]
+        out.append(" + ".join([m.capitalize() for m in mods] + keys))
+    return " or ".join(out)
+
+
+sections = read()
+if sys.argv[1:] == ["print"]:
+    for name, rows in sections:
+        print(f"\n{name}")
+        for what, binds in rows:
+            print(f"  {what:58}{combos(binds)}")
+    sys.exit()
+
+# the same key closes it again
+if subprocess.run(["pkill", "-f", "rofi -dmenu .*-p Keys"]).returncode == 0:
+    sys.exit()
+
+lines = []
+for name, rows in sections:
+    lines.append(f"<span size='small' foreground='#8A7F70'>{html.escape(name)}</span>\0nonselectable\x1ftrue")
+    for what, binds in rows:
+        # the section is searchable too, without being shown
+        lines.append(f"{html.escape(what)}\t<span foreground='#A89984'>{html.escape(combos(binds))}</span>\0meta\x1f{name}")
+subprocess.run(
+    ["rofi", "-dmenu", "-i", "-markup-rows", "-no-custom", "-selected-row", "1", "-p", "Keys", "-theme-str",
+     "window { width: 820px; } listview { lines: 14; spacing: 0; } element { padding: 7px 14px; }"
+     "element-text { tab-stops: [ 430px ]; }"],
+    input="\n".join(lines).encode(), stdout=subprocess.DEVNULL)

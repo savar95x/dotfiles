@@ -1,27 +1,57 @@
 #!/bin/sh
-# depends on maim/slop (X11) and grim/slurp/mmsg/jq (Wayland - MangoWC)
+# takess        take an area: drag over it, or click a window or the empty screen
+#               Esc, a right click or running it again cancels
+# takess full   take the whole screen in use
+#
+# Every shot is saved and copied. On Wayland a small picture of it then shows in the corner, to
+# click (draw on it), drag into another app or right-click away: shot-thumb, next to this
+# Wayland (mango): grim slurp-git (~/.config/mango/slurp) mmsg jq wl-copy satty, python3 with gtk3 and gtk-layer-shell. X11: maim xclip
 
 icon=${XDG_PICTURES_DIR:-~/pix}/assets/icons/camera-solid.svg
 dir=${XDG_PICTURES_DIR:-~/pix}/scrots
 mkdir -p "$dir"
-name=$(date +%Y-%m-%d_%H-%M-%S).png
+file=$dir/$(date +%Y-%m-%d_%H-%M-%S).png
+[ -e "$file" ] && file=${file%.png}_2.png # two in one second
+thumb=~/.local/scripts/shot-thumb
+
+cancelled() {
+    notify-send -r 13 -i "$icon" -a scripts "Screenshot" "Exiting without taking one"
+    exit
+}
 
 if [ -n "$WAYLAND_DISPLAY" ]; then
-    windows=$(mmsg get all-clients | jq -r '.clients[] | select(.is_visible) | "\(.x),\(.y) \(.width)x\(.height)"' 2>/dev/null)
-    
-    # Added -o flag to include whole monitors as selectable regions. 
-    # Right-click natively cancels slurp.
-    if [ -n "$windows" ]; then
-        geom=$(echo "$windows" | slurp -o 2>/dev/null)
+    pkill -x slurp-git && exit # the first one says that it was cancelled
+
+    pkill -xf "python3 $thumb .*" && sleep 0.05 # the last one must not be in this one
+
+    if [ "$1" = full ]; then
+        grim -o "$(mmsg get all-monitors | jq -r '.monitors[] | select(.active) | .name')" "$file"
     else
-        geom=$(slurp -o 2>/dev/null)
+        # mango sends the windows again whenever they change, so the ones to click are always right
+        pipe=$(mktemp -u "${XDG_RUNTIME_DIR:-/tmp}/takess.XXXXXX")
+        mkfifo "$pipe"
+        mmsg watch all-clients > "$pipe" &
+        watch=$!
+        area=$(jq --unbuffered -r '(.clients[] | select(.is_visible) | "\(.x),\(.y) \(.width)x\(.height)"), ""' < "$pipe" | {
+            slurp-git -l -o -d -w 1 -b 00000066 -s 00000000 -B 00000066 -c d0d0d0ff -F Geist 2> /dev/null
+            kill $watch # or jq waits for more
+        })
+        rm "$pipe"
+        [ "$area" ] || cancelled
+        grim -g "$area" "$file"
     fi
-    
-    [ -n "$geom" ] && grim -g "$geom" "$dir/$name"
+elif [ "$1" = full ]; then
+    maim "$file"
 else
-    # Fallback for X11
-    maim -k -s "$dir/$name"
+    maim -k -s "$file" || { rm -f "$file"; cancelled; }
 fi
 
-[ -f "$dir/$name" ] && notify-send -r 13 -i "$dir/$name" "Screenshot" "Saved in\n$dir" || notify-send -r 13 -i "$icon" -a volume "Screenshot" "Exiting without taking one"
-exit
+[ -s "$file" ] || { notify-send -a scripts "Screenshot failed" "Nothing was saved"; exit 1; }
+
+if [ -n "$WAYLAND_DISPLAY" ]; then
+    wl-copy -t image/png < "$file"
+    exec $thumb "$file"
+else
+    xclip -selection clipboard -t image/png -i "$file"
+    notify-send -r 13 -i "$file" "Screenshot" "Saved in\n$dir"
+fi

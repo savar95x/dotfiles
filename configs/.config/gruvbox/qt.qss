@@ -1,0 +1,3 @@
+/* The sidebar of Dolphin and of file dialogs: space around the list, and cream for the used part of a disk.
+   KDE fills that bar with the colour of selections, which is blue. */
+KFilePlacesView { padding: 8px 10px 8px 14px; background: transparent; selection-background-color: #cdbb95; selection-color: #1c1c1c; }

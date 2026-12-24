@@ -1,0 +1,76 @@
+#!/bin/bash
+# unpack FILE...    extract archives right where they are, like macOS: no window, only the result next to the file
+# Several things inside go into one folder named after the archive, a single one comes out as it is. Nothing is
+# ever overwritten. Click the notification to open the result.
+
+say() { notify-send -a Archive "$@"; }
+
+extract() { # FILE FOLDER
+	case "${1,,}" in
+		*.tar | *.tar.gz | *.tar.bz2 | *.tar.xz | *.tar.zst | *.tar.lzma | *.tar.z | *.tgz | *.tbz | *.tbz2 | *.txz | *.tzst | *.tlz | *.taz) tar -xf "$1" -C "$2" 2> "$err" ;;
+		*) # a password only when it needs one. -p with a wrong one stops 7z from asking in a terminal nobody sees
+			7z x -y -o"$2" -p"$password" -- "$1" > /dev/null 2> "$err"
+			[ $? -le 1 ] ;; # 1 is only a warning
+	esac
+}
+
+stop_waiting() { kill "$wait" 2> /dev/null; wait "$wait" 2> /dev/null; id=$(cat "$work/id" 2> /dev/null); }
+
+unpack() {
+	# No "local" for these: the clean-up below runs when the function is already over
+	password="" id=""
+	file=$(realpath -- "$1") && [ -f "$file" ] || { say -u critical "Can't extract" "There is no file $1"; return 1; }
+	name=${file##*/} dir=${file%/*}
+
+	# On the same disk, so the result only has to be renamed. Hidden until it is complete
+	work=$(mktemp -d -- "$dir/.unpack.XXXXXX" 2> /dev/null) || { say -u critical "Can't extract $name" "This folder is read-only"; return 1; }
+	err=$(mktemp)
+	mkdir "$work/new"
+	trap 'chmod -R u+rwX -- "$work"; rm -rf -- "$work" "$err"' EXIT
+
+	# Says something only if it takes a while
+	(sleep 1; trap '' TERM; say -t 0 -p "Extracting $name" > "$work/id") & wait=$!
+
+	until extract "$file" "$work/new"; do
+		if grep -qi "password" "$err"; then
+			password=$(rofi -dmenu -password -p "Password" -theme-str 'listview {lines: 0;} entry {placeholder: "for '"${name//[^A-Za-z0-9._ -]/}"'";}' < /dev/null)
+			if [ "$password" ]; then rm -rf -- "$work/new"; mkdir "$work/new"; continue; fi
+			failed=
+		else
+			failed="It may be damaged, or not an archive"
+			grep -qi "no space" "$err" && failed="The disk is full"
+		fi
+		stop_waiting
+		if [ "$failed" ]; then say -u critical ${id:+-r "$id"} "Can't extract $name" "$failed"
+		elif [ "$id" ]; then say -r "$id" -t 1 "Cancelled"; fi
+		return 1
+	done
+	stop_waiting
+	rm -rf -- "$work/new/__MACOSX" # what macOS adds to its zips
+
+	# One thing inside comes out as it is, everything else in a folder
+	shopt -s nullglob dotglob
+	items=("$work"/new/*) ext="" n=2
+	if [ ${#items[@]} = 0 ]; then say ${id:+-r "$id"} "$name is empty"; return; fi
+	if [ ${#items[@]} = 1 ]; then
+		base=${items[0]##*/}
+		case "${name,,}" in *.tar.*) ;; *.gz | *.bz2 | *.xz | *.zst) base=${name%.*} ;; esac # not the name it once had
+		[ -f "${items[0]}" ] && [[ $base == ?*.* ]] && ext=.${base##*.} && base=${base%.*}
+	else
+		items=("$work/new")
+		base=$(sed -E 's/\.(tar\.[a-z0-9]+|[a-z0-9]+)$//I' <<< "$name")
+	fi
+	out=$dir/$base$ext
+	while [ -e "$out" ] || [ -L "$out" ]; do out="$dir/$base $n$ext"; n=$((n + 1)); done
+	[ -d "${items[0]}" ] && [ ! -L "${items[0]}" ] && chmod u+rwx -- "${items[0]}" # or it can't be moved
+	mv -nT -- "${items[0]}" "$out" || { say -u critical "Can't extract $name"; return 1; }
+
+	chmod -R u+rwX -- "$work"; rm -rf -- "$work" "$err"; trap - EXIT
+	if [ "$(say ${id:+-r "$id"} -i folder -A default=Open "Extracted ${out##*/}" "Click to open")" = default ]; then
+		if [ -d "$out" ]; then exec dolphin "$out"; else exec dolphin --select "$out"; fi > /dev/null 2>&1
+	fi
+}
+
+[ $# -gt 0 ] || { echo "usage: unpack FILE..." >&2; exit 1; }
+for f; do (unpack "$f") & done
+wait

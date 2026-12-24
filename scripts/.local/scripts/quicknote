@@ -1,5 +1,8 @@
 #!/bin/bash
 quicknote="$HOME/dox/notes/quicknote.md"
+if [ -n "$WAYLAND_DISPLAY" ]; then # mango: a named scratchpad, which has a rule in mango/rule.conf
+	exec mmsg dispatch "toggle_named_scratchpad,quicknote,none,foot -a quicknote -T quicknote nvim $quicknote"
+fi
 winclass=$(xdotool search --class quicknote)
 if [ -z "$winclass" ]; then
 	# quicknote term does not exist

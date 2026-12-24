@@ -1,0 +1,10 @@
+#!/bin/sh
+# ... | clip [TYPE]    copy to the clipboard, on Wayland and X11. TYPE is for pictures: image/png
+# A line break at the end is left out of text.
+if [ -n "$WAYLAND_DISPLAY" ]; then
+	[ "$1" ] && exec wl-copy -t "$1"
+	exec wl-copy -n
+else
+	[ "$1" ] && exec xclip -selection clipboard -t "$1" -i
+	exec xclip -selection clipboard -r -i
+fi

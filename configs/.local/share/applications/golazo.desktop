@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=golazo
+GenericName=Football scores
+Comment=Live scores in the terminal
+Icon=applications-games
+Categories=Game;SportsGame;ConsoleOnly;
+Exec=golazo
+Terminal=true

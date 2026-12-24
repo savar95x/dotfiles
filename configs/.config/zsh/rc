@@ -37,7 +37,7 @@ export KEYTIMEOUT=1
 # Yank to the system clipboard
 function vi-yank-xclip {
     zle vi-yank
-   echo "$CUTBUFFER" | xclip -r -sel clipboard
+   printf %s "$CUTBUFFER" | clip
 }
 
 zle -N vi-yank-xclip
@@ -47,7 +47,7 @@ zle_highlight=( region:bg=#45403D ) # fg= )
 
 # open a new terminal in the current directory
 function open-term () {
-	setsid -f sh -c 'cd "$(pwd)" ; ${TERMINAL:-st}' >/dev/null 2>&1
+	setsid -f sh -c 'cd "$(pwd)" ; ${TERMINAL:-term}' >/dev/null 2>&1
 }
 zle -N open-term open-term
 
@@ -110,9 +110,6 @@ lazy_load_nvm() {
     fi
 }
 
-# overwrite TERMINAL if session is wayland
-[ "$XDG_SESSION_TYPE" = "wayland" ] && export TERMINAL="foot"
-
 # Create dummy functions for Node commands
 for cmd in node nvm npm npx yarn pnpm; do
     # Dropped the 'command' prefix so shell functions like 'nvm' actually work
@@ -122,7 +119,11 @@ done
 # opencode
 export PATH=/home/savar/.opencode/bin:$PATH
 
-. "/home/savar/.deno/env"
+[ -f "/home/savar/.deno/env" ] && . "/home/savar/.deno/env"
 # Initialize zsh completions (added by deno install script)
 autoload -Uz compinit
 compinit
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/savar/.local/bin:$PATH"

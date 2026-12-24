@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=bottom
+GenericName=System monitor
+Comment=Processes, memory, network and temperatures
+Icon=utilities-system-monitor
+Categories=System;Monitor;ConsoleOnly;
+Exec=btm --theme gruvbox
+Terminal=true

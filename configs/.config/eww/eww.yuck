@@ -13,9 +13,10 @@
 (deflisten music_status :initial "stopped" "scripts/music.sh status")
 (deflisten music_art :initial '{"cover":"","back":""}' "scripts/music.sh art")
 (deflisten music_pos :initial '{"now":"0:00","total":"0:00","pct":0}' "scripts/music-pos.sh")
-(defpoll mic_muted :interval "2s" :initial false "pamixer --default-source --get-mute || true")
+(deflisten mic_off :initial false "scripts/mic.sh") ; off: apps find no microphone at all
 (defpoll mic_volume :interval "2s" :initial 0 "pamixer --default-source --get-volume || true")
-(defvar drawer "none") ; "none", "mic" or "colours": which extra card is open
+(defpoll night :interval "5s" :initial '{"mode":"auto","warmth":83}' "scripts/night.sh")
+(defvar drawer "none") ; "none", "mic", "colours" or "night": which extra card is open
 (defpoll colours :interval "5s" :initial '{"last":"","light":false,"slots":["","","","",""]}' "scripts/pick.sh list")
 (defvar page "home") ; "home" or "open"; "leaving" and "returning" are the short fades between them
 (defvar subject "wifi") ; whose page it is: "wifi" or "bluetooth"
@@ -53,7 +54,7 @@
 
 ;; --- Layout ---
 ;; player / wifi + bluetooth / mic + colour / (drawer) / sound / display
-;; The drawer holds what is only needed now and then. The arrows on mic and colour open it.
+;; The drawer holds what is only needed now and then. The arrows on mic and colour open it, and a click on display.
 (defwidget control_center []
     (box :orientation "v" :space-evenly false
         (box :class "panel" :orientation "v" :space-evenly false :spacing 14
@@ -80,19 +81,19 @@
                     ;; keeping the top still and unrolling downwards, so it grows out of the card.
                     (box :orientation "v" :space-evenly false
                         (box :orientation "h" :space-evenly true :spacing 14
-                            (entry_more :name "mic" :hue "alert" :icon "${mic_muted ? '' : ''}" :label "Mic" :detail {mic_muted ? 'Muted' : 'On'} :on mic_muted
+                            (entry_more :name "mic" :hue "alert" :icon "${mic_off ? '' : ''}" :label "Mic" :detail {mic_off ? 'Off' : 'On'} :on mic_off
                                         :tip "Input level"
-                                        :cmd "pamixer --default-source -t; eww update mic_muted=$(pamixer --default-source --get-mute)")
+                                        :cmd "scripts/mic.sh toggle &")
                             (entry_more :name "colours" :hue "accent" :icon "" :label "Color" :detail {colours.last == "" ? "Pick one" : colours.last} :on false
                                         :tip "Recent colors"
                                         :cmd "(scripts/control_center close; scripts/pick.sh) &"))
-                        (revealer :transition "slideup" :duration "110ms" :reveal {drawer == "mic"}
+                        (revealer :transition "slideup" :duration "240ms" :reveal {drawer == "mic"}
                             (tray :side "left" :shown {drawer == "mic"}
-                                (bar :icon "" :value mic_volume :max 101 :onchange "pamixer --default-source --set-volume {}")))
-                        (revealer :transition "slideup" :duration "110ms" :reveal {drawer == "colours"}
+                                (bar :icon "mic" :value mic_volume :max 101 :onchange "pamixer --default-source --set-volume {}")))
+                        (revealer :transition "slideup" :duration "240ms" :reveal {drawer == "colours"}
                             (tray :side "right" :shown {drawer == "colours"} (palette))))
-                    (level :icon "" :label "Sound" :value volume :max 141 :onchange "pamixer --set-volume {} --allow-boost --set-limit 140")
-                    (level :icon "" :label "Display" :value brightness :max 101 :onchange "light -S {}")))))
+                    (level :icon "sound" :label "Sound" :value volume :max 141 :onchange "pamixer --set-volume {} --allow-boost --set-limit 140")
+                    (display)))))
         ;; TEMP switch
         (button :class "temp-switch" :halign "end" :onclick "$HOME/.config/eww/scripts/switch_panel.sh &" "Try tabs")
         (eventbox :vexpand true :onclick "scripts/control_center close &" (box))))
@@ -198,12 +199,43 @@
         (label :class "level-label" :halign "start" :text label)
         (bar :icon icon :value value :max max :onchange onchange)))
 
-;; the icon sits inside the bar, and turns light when the fill is too short to reach it
+;; brightness, and night light in a drawer. A click anywhere around the sliders and buttons opens it, so
+;; there is no arrow: beside the title it would line up with nothing.
+;; Not one eventbox around it all: letting go of a slider would count as a click on that too.
+(defwidget display []
+    (box :class "card level display ${drawer == 'night' ? 'open' : ''}" :orientation "v" :space-evenly false
+        (around (label :class "level-label display-head" :halign "start" :text "Display"))
+        (between (bar :icon "display" :value brightness :max 101 :onchange "light -S {}"))
+        (revealer :transition "slideup" :duration "240ms" :reveal {drawer == "night"}
+            (box :class "tray-wrap ${drawer == 'night' ? 'shown' : ''}" :orientation "v" :space-evenly false
+                (around (label :class "level-label sub" :halign "start" :text "Night light"))
+                (between (box :class "modes ${night.mode}" :orientation "h" :space-evenly false
+                              :style "background-image: url('${EWW_CONFIG_DIR}/assets/thumb.svg');"
+                    (mode :name "off" :label "Off" :tip "")
+                    (mode :name "auto" :label "Auto" :tip "19:00 to 6:00")
+                    (mode :name "on" :label "On" :tip "")))
+                (between (bar :icon "night" :value {night.warmth} :max 101 :onchange "scripts/night.sh warmth {} &"))))
+        (around (box :class "foot"))))
+
+;; the parts of the display card that open its drawer: a whole row, or only the space beside a control
+(defwidget around []
+    (eventbox :onclick "scripts/drawer.sh night &" (children)))
+(defwidget between []
+    (box :orientation "h" :space-evenly false
+        (around (box :class "side"))
+        (children)
+        (around (box :class "side"))))
+
+;; one of three in a strip. The lighter part is a picture behind them, so it can slide (see .modes)
+(defwidget mode [name label tip]
+    (button :class "mode ${night.mode == name ? 'on' : ''}" :tooltip tip :onclick "scripts/night.sh mode ${name} &"
+        (label :text label)))
+
+;; the icon sits inside the bar. It is not a widget: the trough and the fill each draw it (see .bar),
+;; so it changes colour exactly where the fill ends. icon is the name of assets/ICON-symbolic.svg
 (defwidget bar [icon value max onchange]
-    (overlay :class "bar" :hexpand true
-        (scale :min 0 :max max :value {value == "" ? 0 : value} :onchange onchange :hexpand true)
-        (label :class "glyph level-glyph ${(value == "" ? 0 : value) / max < 0.09 ? 'bare' : ''}"
-               :halign "start" :valign "center" :text icon)))
+    (box :class "bar ${icon}" :hexpand true
+        (scale :min 0 :max max :value {value == "" ? 0 : value} :onchange onchange :hexpand true)))
 
 ;; a drawer's contents. The neck fills the gap under the card it belongs to, and the
 ;; fillet rounds the inside corner, so card, neck and tray read as one shape.

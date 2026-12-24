@@ -1,0 +1,27 @@
+#!/bin/sh
+# sleep before: lock, and switch the speakers off. sleep after: bring the sound back.
+# A sound card that goes to sleep while it plays can wake up with a loud noise, whatever the volume is. So it is
+# muted first, which switches the speaker off in the hardware, and gets a moment to settle after.
+# Called by the lid (bind.conf) and by zzz itself (etc/.config/etc/zzz.d in the dotfiles). Both at once is fine.
+state=${XDG_RUNTIME_DIR:?}/sleep-sound # "muted" if this script did it, so sound you muted yourself stays off
+exec 9> "$XDG_RUNTIME_DIR/sleep.lock"
+flock -w 3 9
+
+case $1 in
+before)
+	timeout 3 swaylock -f 9>&- 2> /dev/null
+	if [ "$(timeout 2 pactl get-sink-mute @DEFAULT_SINK@)" = "Mute: no" ]; then
+		echo muted > "$state"
+		timeout 2 pactl set-sink-mute @DEFAULT_SINK@ 1
+	fi
+	;;
+after)
+	[ "$(cat "$state" 2> /dev/null)" = muted ] || exit 0
+	sleep 1
+	timeout 2 pactl set-sink-mute @DEFAULT_SINK@ 0 && echo on > "$state"
+	;;
+*)
+	echo "usage: sleep before|after" >&2
+	exit 1
+	;;
+esac

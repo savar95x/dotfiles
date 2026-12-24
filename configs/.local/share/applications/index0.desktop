@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=INDEX 0
+GenericName=Learning
+Icon=index_0
+Categories=Education;
+Exec=appimage INDEX0 --no-sandbox %U
+Terminal=false
+StartupWMClass=INDEX 0

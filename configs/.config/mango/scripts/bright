@@ -8,27 +8,39 @@
 OS=$(grep -E '^ID=' /etc/os-release | cut -d= -f2 | tr -d '"')
 
 # 2. Get active monitor
-# Note: Plug in your specific MangoWC IPC command here to get the focused output.
-ACTIVE_MON=$(mango-msg -t get_outputs 2>/dev/null | jq -r '.[] | select(.focused) | .name')
+# Without an action (scrolling on the bar) it is always the laptop, "light" just changed that one
+ACTION="$1"
+VAL="$2"
+ACTIVE_MON=
+[ "$ACTION" ] && ACTIVE_MON=$(mango-msg get all-monitors 2>/dev/null | jq -r '.monitors[] | select(.active) | .name')
 if [ -z "$ACTIVE_MON" ]; then
     ACTIVE_MON="eDP-1" 
 fi
 
-ACTION="$1"
-VAL="$2"
 BAR_PERCENT=0
 
 # 3. Change brightness of ONLY the active monitor
-if [ "$ACTIVE_MON" = "HDMI-A-1" ]; then
+if [ "${ACTIVE_MON#eDP}" = "$ACTIVE_MON" ]; then
     # External Monitor (uses ddcutil via I2C for both Arch and Void)
+    # A monitor takes a moment to answer. While the key is held, skip what comes in the meantime
+    exec 9> "${XDG_RUNTIME_DIR:-/tmp}/bright.lock"
+    flock -n 9 || exit
+
+    # Its i2c bus, so ddcutil doesn't have to search all of them
+    BUS=$(readlink -f /sys/class/drm/card*-"$ACTIVE_MON"/ddc | sed -n 's/.*i2c-//p' | head -n 1)
+
     if [ "$ACTION" = "i" ]; then
-        ddcutil setvcp 10 + "$VAL"
+        ddcutil ${BUS:+--bus "$BUS"} setvcp 10 + "$VAL"
     elif [ "$ACTION" = "d" ]; then
-        ddcutil setvcp 10 - "$VAL"
+        ddcutil ${BUS:+--bus "$BUS"} setvcp 10 - "$VAL"
     fi
     
-    # Fetch current brightness for the external monitor (0 to 100 scale)
-    BAR_PERCENT=$(ddcutil getvcp 10 | grep -oP 'current value =\s*\K[0-9]+')
+    # Fetch current brightness for the external monitor ("VCP 10 C <now> <max>") on a 0 to 100 scale
+    BAR_PERCENT=$(ddcutil ${BUS:+--bus "$BUS"} --terse getvcp 10 | awk '$1 == "VCP" && $5 > 0 { print int($4 * 100 / $5) }')
+    if [ -z "$BAR_PERCENT" ]; then
+        notify-send -a scripts "Brightness" "$ACTIVE_MON doesn't answer. Is DDC/CI on in its menu?"
+        exit 1
+    fi
 
 else
     # Internal Monitor

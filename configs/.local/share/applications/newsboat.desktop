@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Newsboat
+GenericName=News reader
+Comment=Read RSS feeds
+Icon=newsboat
+Categories=Network;Feed;ConsoleOnly;
+Exec=newsboat
+Terminal=true

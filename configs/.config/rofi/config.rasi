@@ -7,12 +7,12 @@ configuration {
     display-run:                "";
     display-filebrowser:        "";
     display-window:             "Clients";
-	drun-display-format:        "{name} [<span weight='normal' size='small' foreground='#8F8375'>  {generic}</span>]";
+	drun-display-format:        "{name} [<span weight='normal' size='small' foreground='#A89984'>  {generic}</span>]";
 	window-format:              "{w} · {c} · {t}";
 kb-row-up: "Up,Control+k,Shift+Tab,Shift+ISO_Left_Tab";
 kb-row-down: "Down,Control+j";
 kb-accept-entry: "Control+m,Return,KP_Enter";
-terminal: "st";
+terminal: "term"; /* foot on Wayland, st on X11 */
 kb-remove-to-eol: "Control+Shift+e";
 /*kb-mode-next: "Shift+Right,Control+Tab,Control+l";*/
 kb-mode-previous: "Shift+Left,Control+Shift+Tab,Control+h";
@@ -31,6 +31,7 @@ kb-remove-char-back: "BackSpace";
     spacing:          0;
 }
 
+/* The same parts as the control center: cards on a dark panel, 20px around and 14px between them */
 window {
     transparency:     "real";
     location:         center;
@@ -44,8 +45,8 @@ window {
 }
 
 mainbox {
-    padding:  14px;
-    spacing:  10px;
+    padding:  20px;
+    spacing:  14px;
     children: [ "inputbar", "message", "listview" ];
 }
 
@@ -53,20 +54,23 @@ message {
     border: 0;
 }
 
-/* --- Search --- */
+/* --- Search: a card with a tile --- */
 inputbar {
-    padding:          7px;
-    spacing:          12px;
+    padding:          9px;
+    spacing:          14px;
+    border:           1px solid;
+    border-color:     @edge;
     border-radius:    5px;
-    background-color: @background-alt;
+    background-color: @card;
+    background-image: linear-gradient(to bottom, #232221, #1C1C1C);
     children:         [ "prompt", "entry", "num-filtered-rows" ];
 }
 
 prompt {
-    padding:          7px 12px;
+    padding:          8px 14px;
     border-radius:    4px;
-    background-color: @muted;
-    text-color:       @background;
+    background-color: @tile;
+    font:             "Geist SemiBold 10.5";
     vertical-align:   0.5;
 }
 
@@ -79,12 +83,13 @@ entry {
 
 num-filtered-rows {
     expand:         false;
-    padding:        0 8px 0 0;
-    text-color:     @dim;
+    padding:        0 9px 0 0;
+    text-color:     @muted;
+    font:           "Geist 9";
     vertical-align: 0.5;
 }
 
-/* --- Results --- */
+/* --- Results: rows on the panel, the selected one is a card --- */
 listview {
     border:        0;
     columns:       1;
@@ -94,13 +99,13 @@ listview {
     scrollbar:     false;
     fixed-height:  true;
     fixed-columns: true;
-    spacing:       2px;
+    spacing:       4px;
 }
 
 element {
-    padding:       9px 12px;
-    spacing:       12px;
-    border-radius: 4px;
+    padding:       10px 14px;
+    spacing:       14px;
+    border-radius: 5px;
     cursor:        pointer;
 }
 
@@ -111,7 +116,7 @@ element-icon {
 
 element-text {
     text-color:     inherit;
-    highlight:      bold #CAA264;
+    highlight:      bold underline #CDBB95;
     vertical-align: 0.5;
     cursor:         inherit;
 }
@@ -123,35 +128,37 @@ element normal.active,
 element alternate.active   { background-color: transparent; text-color: @active; }
 element normal.urgent,
 element alternate.urgent   { background-color: transparent; text-color: @urgent; }
-element selected.normal    { background-color: @raised; text-color: @foreground; }
-element selected.active    { background-color: @raised; text-color: @active; }
-element selected.urgent    { background-color: @raised; text-color: @urgent; }
+element selected.normal    { background-color: @tile; text-color: @foreground; }
+element selected.active    { background-color: @tile; text-color: @active; }
+element selected.urgent    { background-color: @tile; text-color: @urgent; }
 
 /* --- Modes, messages, errors --- */
 mode-switcher {
-    spacing: 8px;
+    spacing: 14px;
 }
 
 button {
     padding:          8px;
     border-radius:    4px;
-    background-color: @background-alt;
+    background-color: @tile;
     text-color:       @muted;
     cursor:           pointer;
 }
 
 button selected {
-    background-color: @muted;
-    text-color:       @background;
+    background-color: @fill;
+    text-color:       @ink;
 }
 
 textbox {
-    padding:          10px 12px;
-    border-radius:    4px;
-    background-color: @background-alt;
+    padding:          12px 14px;
+    border:           1px solid;
+    border-color:     @edge;
+    border-radius:    5px;
+    background-color: @card;
 }
 
 error-message {
-    padding:          12px;
+    padding:          20px;
     background-color: @background;
 }

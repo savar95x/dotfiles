@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=battop
+GenericName=Battery monitor
+Comment=Charge, health and power draw
+Icon=battery
+Categories=System;Monitor;ConsoleOnly;
+Exec=battop
+Terminal=true

@@ -1,21 +1,23 @@
 #!/bin/sh
+# lf with picture previews. Wayland: foot draws them itself (sixel, see ~/.config/lf/scope).
+# X11: st can't, so ueberzug lays them on top.
 set -e
+
+CACHE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}
+mkdir -p "$CACHE_DIR/lf"
+
+if [ -n "$SSH_CLIENT" ] || [ -n "$SSH_TTY" ] || [ -n "$WAYLAND_DISPLAY" ] || ! command -v ueberzug > /dev/null; then
+	exec lf "$@"
+fi
 
 cleanup() {
     exec 3>&-
 	rm "$FIFO_UEBERZUG"
 }
 
-CACHE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}
-
-if [ -n "$SSH_CLIENT" ] || [ -n "$SSH_TTY" ]; then
-	lf "$@"
-else
-	[ ! -d "$CACHE_DIR" ] && mkdir --parents "$CACHE_DIR/lf"
-	export FIFO_UEBERZUG="$CACHE_DIR/lf/ueberzug-$$"
-	mkfifo "$FIFO_UEBERZUG"
-	ueberzug layer -s <"$FIFO_UEBERZUG" -p json &
-	exec 3>"$FIFO_UEBERZUG"
-	trap cleanup EXIT
-	lf "$@" 3>&-
-fi
+export FIFO_UEBERZUG="$CACHE_DIR/lf/ueberzug-$$"
+mkfifo "$FIFO_UEBERZUG"
+ueberzug layer -s <"$FIFO_UEBERZUG" -p json &
+exec 3>"$FIFO_UEBERZUG"
+trap cleanup EXIT
+lf "$@" 3>&-

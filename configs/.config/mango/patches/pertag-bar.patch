@@ -12,7 +12,7 @@ index 9366193c..91155890 100644
  int32_t tag_monitor(const Arg *arg);
  int32_t spawn(const Arg *arg);
 diff --git a/include/mango/manage/monitor.h b/include/mango/manage/monitor.h
-index 0431ac0a..284c7de1 100644
+index a4111f61..307880ae 100644
 --- a/include/mango/manage/monitor.h
 +++ b/include/mango/manage/monitor.h
 @@ -46,6 +46,7 @@ struct Monitor {
@@ -66,10 +66,10 @@ index 813c6508..692e5133 100644
  	slide_direction = horizontal_value < vertical_value ? horizontal : vertical;
  
 diff --git a/src/config/binding_parse.c b/src/config/binding_parse.c
-index 06732c4f..96f21ed1 100644
+index 568f1da8..8e5fc39d 100644
 --- a/src/config/binding_parse.c
 +++ b/src/config/binding_parse.c
-@@ -748,6 +748,10 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
+@@ -756,6 +756,10 @@ FuncType parse_func_name(char *func_name, Arg *arg, char *arg_value,
  		(*arg).i = atoi(arg_value);
  	} else if (strcmp(func_name, "togglegaps") == 0) {
  		func = toggle_gaps;
@@ -81,10 +81,10 @@ index 06732c4f..96f21ed1 100644
  		func = toggle_group_bar;
  	} else if (strcmp(func_name, "chvt") == 0) {
 diff --git a/src/dispatch/bind.c b/src/dispatch/bind.c
-index f95a4122..cc8cd860 100644
+index ad647b0a..e47dcdad 100644
 --- a/src/dispatch/bind.c
 +++ b/src/dispatch/bind.c
-@@ -1910,6 +1910,63 @@ int32_t toggle_gaps(const Arg *arg) {
+@@ -1929,6 +1929,63 @@ int32_t toggle_gaps(const Arg *arg) {
  	return 0;
  }
  
@@ -139,7 +139,7 @@ index f95a4122..cc8cd860 100644
 +		m->pertag->hide_bar[tag] = 0;
 +	}
 +
-+	clear_fullscreen_and_maximized_state(m);
++	clear_visible_fullscreen_and_maximize_screen_state(m);
 +	arrange(m, false, false);
 +	printstatus(IPC_WATCH_ARRANGGE);
 +	return 0;
@@ -149,10 +149,10 @@ index f95a4122..cc8cd860 100644
  	config.always_show_group_bar ^= 1;
  
 diff --git a/src/layout/arrange.c b/src/layout/arrange.c
-index 1aca660a..7a9cf6e0 100644
+index d498b4e7..222ada22 100644
 --- a/src/layout/arrange.c
 +++ b/src/layout/arrange.c
-@@ -1277,6 +1277,8 @@ void tag_gather_reset_slot(Monitor *m, uint32_t tag) {
+@@ -1287,6 +1287,8 @@ void tag_gather_reset_slot(Monitor *m, uint32_t tag) {
  	tag_slot_set_defaults(m, tag);
  	m->pertag->no_hide[tag] = 0;
  	m->pertag->no_render_border[tag] = 0;
@@ -161,7 +161,7 @@ index 1aca660a..7a9cf6e0 100644
  	m->pertag->open_as_floating[tag] = 0;
  	m->pertag->dwindle_root[tag] = NULL;
  	m->pertag->scroller_state[tag] = NULL;
-@@ -1299,6 +1301,8 @@ void tag_gather_move_pertag(Monitor *m, uint32_t dst, uint32_t src) {
+@@ -1309,6 +1311,8 @@ void tag_gather_move_pertag(Monitor *m, uint32_t dst, uint32_t src) {
  	m->pertag->mfacts[dst] = m->pertag->mfacts[src];
  	m->pertag->no_hide[dst] = m->pertag->no_hide[src];
  	m->pertag->no_render_border[dst] = m->pertag->no_render_border[src];
@@ -170,7 +170,7 @@ index 1aca660a..7a9cf6e0 100644
  	m->pertag->open_as_floating[dst] = m->pertag->open_as_floating[src];
  	m->pertag->scroller_default_proportion[dst] =
  		m->pertag->scroller_default_proportion[src];
-@@ -1437,6 +1441,9 @@ void arrange(Monitor *m, bool want_animation, bool from_view) {
+@@ -1447,6 +1451,9 @@ void arrange(Monitor *m, bool want_animation, bool from_view) {
  		m->sel = client_focus_top(m);
  	}
  
@@ -181,10 +181,10 @@ index 1aca660a..7a9cf6e0 100644
  		return;
  
 diff --git a/src/manage/layer.c b/src/manage/layer.c
-index 586fb6fb..9ab0a432 100644
+index c22c22ba..291aa229 100644
 --- a/src/manage/layer.c
 +++ b/src/manage/layer.c
-@@ -148,8 +148,10 @@ void arrange_layers(Monitor *m) {
+@@ -168,8 +168,10 @@ void arrange_layers(Monitor *m) {
  		}
  	}
  
@@ -198,7 +198,7 @@ index 586fb6fb..9ab0a432 100644
  	}
  
 diff --git a/src/manage/monitor.c b/src/manage/monitor.c
-index e90f11be..ac128173 100644
+index 7f5c2288..52b887ea 100644
 --- a/src/manage/monitor.c
 +++ b/src/manage/monitor.c
 @@ -50,6 +50,15 @@ bool is_special_active(const Monitor *m) {
@@ -226,7 +226,7 @@ index e90f11be..ac128173 100644
  	dst->open_as_floating[tag] = src->open_as_floating[tag];
  	dst->scroller_default_proportion[tag] =
  		src->scroller_default_proportion[tag];
-@@ -1131,7 +1142,7 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
+@@ -1141,7 +1152,7 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
  		wlr_output_layout_remove(server.output_layout, m->wlr_output);
  
  		monitor_close(m);
@@ -235,7 +235,7 @@ index e90f11be..ac128173 100644
  	}
  	/* Insert outputs that need to */
  	wl_list_for_each(m, &server.monitors, link) {
-@@ -1166,7 +1177,7 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
+@@ -1176,7 +1187,7 @@ void handle_output_layout_change(struct wl_listener *listener, void *data) {
  		oldy = m->m.y;
  		/* Get the effective monitor geometry to use for surfaces */
  		wlr_output_layout_get_box(server.output_layout, m->wlr_output, &m->m);

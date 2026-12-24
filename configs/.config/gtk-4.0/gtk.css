@@ -1,1 +1,29 @@
-@import 'colors.css';
+/* Same colours as every other app. libadwaita apps can't use a theme, only this file */
+@import url("../gruvbox/colors.css");
+
+:root {
+  --window-radius: 5px;
+  --accent-bg-color: @accent_bg_color; /* otherwise the accent of the system, a blue */
+  --accent-fg-color: @accent_fg_color;
+  --accent-color: @accent_color;
+}
+button, entry, spinbutton, dropdown > button, menubutton > button, .card, list.boxed-list, list.content,
+popover > contents, popover modelbutton, tooltip, row, toast, .navigation-sidebar > row, dialog.floating sheet {
+  border-radius: 4px;
+}
+button.circular, .osd button.circular { border-radius: 9999px; }
+.linked:not(.vertical) > button:not(:first-child):not(:last-child) { border-radius: 0; }
+.linked:not(.vertical) > button:first-child:not(:last-child) { border-radius: 4px 0 0 4px; }
+.linked:not(.vertical) > button:last-child:not(:first-child) { border-radius: 0 4px 4px 0; }
+
+/* Selected files: the blue of design.md, under dark text. In a sidebar only a lighter row */
+gridview > child:selected, columnview > listview > row:selected { background-color: #7daea3; color: #1c1c1c; }
+.navigation-sidebar row:selected, .navigation-sidebar > row:selected { background-color: #333333; color: inherit; }
+
+/* Size and date in Nautilus: our second colour instead of a faded one, and dark on a selected file */
+.nautilus-list-view cell .dim-label, .nautilus-list-view cell .dimmed, .nautilus-list-view button.star { opacity: 1; color: #9c958b; }
+.nautilus-list-view row:selected .dim-label, .nautilus-list-view row:selected .dimmed, .nautilus-list-view row:selected button.star { color: #1c1c1c; }
+.nautilus-list-view columnview > listview > row { border-radius: 4px; }
+
+/* Nautilus: text as large as in Dolphin */
+.nautilus-window { font-size: 15px; font-weight: 500; }

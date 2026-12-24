@@ -1,4 +1,11 @@
 #!/bin/sh
+if [ -n "$WAYLAND_DISPLAY" ]; then # xdotool can't type into Wayland windows
+	command -v wtype > /dev/null || { notify-send -a scripts "pastepat" "Needs wtype on Wayland"; exit 1; }
+	tr -d '\n' < $HOME/.local/share/.private/github_username | wtype - && wtype -k Return
+	sleep 1s
+	tr -d '\n' < $HOME/.local/share/.private/pat | wtype - && wtype -k Return
+	exit
+fi
 xdotool type "$(cat $HOME/.local/share/.private/github_username)
 "
 sleep 1s

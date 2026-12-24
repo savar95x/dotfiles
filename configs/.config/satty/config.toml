@@ -1,0 +1,14 @@
+# Opened by clicking the last screenshot (~/.local/scripts/shot-thumb). Its colours are in
+# overrides.css, and come from design.md
+[general]
+corner-roundness = 4
+disable-notifications = true
+actions-on-enter = ["save-to-file", "save-to-clipboard", "exit"]
+actions-on-escape = ["exit"]
+
+[font]
+family = "Geist"
+
+[color-palette]
+palette = ["#d57b76", "#d1a866", "#a3ae6d", "#7daea3", "#cb8e9e", "#ebdbb2"]
+custom = ["#d57b76", "#d1a866", "#a3ae6d", "#7daea3", "#cb8e9e", "#ebdbb2", "#151515"]

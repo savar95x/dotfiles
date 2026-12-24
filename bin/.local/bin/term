@@ -1,0 +1,26 @@
+#!/bin/sh
+# term                a terminal: foot on Wayland, st on X11
+# term [-e] CMD...    run CMD in it
+#
+# The one place that decides which terminal opens. $TERMINAL, rofi, lf, Dolphin, Thunar, PCManFM and
+# Nautilus all come here (Nautilus under the name xdg-terminal-exec, a link to this).
+case "$1" in -e | -x | --) shift ;; esac
+# Thunar hands over the whole command as one string
+[ $# = 1 ] && ! command -v "$1" > /dev/null && set -- sh -c "$1"
+
+if [ -n "$WAYLAND_DISPLAY" ]; then
+	terms="foot st alacritty kitty"
+else
+	terms="st alacritty kitty"
+fi
+
+for t in $terms; do
+	command -v "$t" > /dev/null || continue
+	[ $# = 0 ] && exec "$t"
+	case "$t" in
+		foot | kitty) exec "$t" "$@" ;;
+		*) exec "$t" -e "$@" ;;
+	esac
+done
+notify-send -a scripts "Terminal" "None of these is installed: $terms"
+exit 1

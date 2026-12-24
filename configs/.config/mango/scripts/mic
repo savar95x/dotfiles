@@ -1,0 +1,8 @@
+#!/bin/sh
+# The mic key: the same switch as in the control center, and says what it did
+~/.config/eww/scripts/mic.sh toggle
+if [ "$(pactl list sources short | awk '$2 !~ /\.monitor$/')" ]; then
+	notify-send -a scripts -r 124 "Microphone on"
+else
+	notify-send -a scripts -r 124 "Microphone off" "Apps can't hear you"
+fi

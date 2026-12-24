@@ -1,0 +1,20 @@
+#!/bin/sh
+# setwal FILE    set the wallpaper, on Wayland (swaybg) and X11 (xwallpaper)
+[ -f "$1" ] || { echo "usage: setwal FILE" >&2; exit 1; }
+file=$1
+case "$(file --mime-type -Lb -- "$file")" in
+	image/png | image/jpeg) ;;
+	image/*) # neither of the two reads webp, avif and the like
+		file=${XDG_CACHE_HOME:-$HOME/.cache}/setwal-$(cksum < "$1" | cut -d ' ' -f 1).png
+		[ -s "$file" ] || magick "$1[0]" "$file" || exit 1 ;;
+	*) echo "not a picture: $1" >&2; exit 1 ;;
+esac
+
+if [ -n "$WAYLAND_DISPLAY" ]; then
+	old=$(pgrep -x swaybg)
+	setsid -f swaybg -i "$file" -m fill > /dev/null 2>&1
+	sleep 0.5 # the new one is up before the old one goes, so nothing flashes
+	[ -z "$old" ] || kill $old
+else
+	exec xwallpaper --zoom "$file"
+fi

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Prism Launcher
+GenericName=Minecraft launcher
+Comment=Manage and play Minecraft instances
+Icon=org.prismlauncher.PrismLauncher
+Categories=Game;ActionGame;AdventureGame;Simulation;
+Exec=appimage PrismLauncher %U
+Terminal=false
+StartupWMClass=PrismLauncher
+MimeType=application/x-modrinth-modpack+zip;x-scheme-handler/curseforge;x-scheme-handler/prismlauncher;

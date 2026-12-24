@@ -1,0 +1,5 @@
+# "Show in folder" in browsers and other apps. Dolphin, Nautilus, Nemo and Thunar all offer it, and
+# without this file it is luck which one opens
+[D-BUS Service]
+Name=org.freedesktop.FileManager1
+Exec=/usr/bin/dolphin --daemon

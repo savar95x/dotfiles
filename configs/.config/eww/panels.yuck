@@ -1,14 +1,21 @@
 ;; panels.yuck: the small panels under the bar, one per icon. Waybar runs scripts/panel.sh.
 ;; wifi_page and bluetooth_page live in eww.yuck: they are the same as in the control center.
-;; Calendar and notifications are only here.
+;; Calendar, notifications and clipboard are only here.
 
 ;; --- State ---
 (defvar panel "none") ; the one last opened, so its data is only polled when needed
 (defpoll battery :interval "2s" :run-while {panel == "battery"}
     :initial '{"percent":0,"icon":"","detail":"","state":"","facts":[],"apps":[],"memory":{"percent":0,"detail":"","state":""}}' "scripts/battery.py")
-(defpoll notifs :interval "2s" :run-while {panel == "clock"} :initial '{"undo":false,"items":[]}' "scripts/notifs.sh list")
-(defvar note -1) ; the message that is unfolded
-(defvar note_lines 0) ; and about how many lines that adds
+(defvar notifs '{"undo":false,"items":[]}') ; filled by panel.sh and by notifs.sh when one arrives. No poll: each update scrolls an unfolded group back to its top
+(defvar clips '[]') ; filled when the clipboard opens (scripts/clips.sh)
+(defvar clip '{"count":0,"undo":false,"store":""}') ; what the row of the clipboard says
+(defvar section "none") ; which list under the calendar is open: clips, notifs or none
+(defvar filled "none") ; and the one that is closing, which keeps its rows until it has closed
+(defvar note -1) ; the message or group that is open in the list
+(defvar note_size 0) ; how much a long list grows for it, in px
+(defvar was -1) ; and the one that is closing
+(defvar gone ",") ; messages just removed from the open group, as ",ID,ID,": they slide away, and the list isn't rebuilt, which would scroll it to its top
+(defvar gone_count 0)
 (defvar cal '{"month":"","prev":"","next":"","days":[],"weeks":[]}')
 
 ;; --- Windows ---
@@ -43,12 +50,27 @@
 
 (defwindow clock_panel
     :monitor 0
-    :geometry (geometry :x "8px" :y "8px" :width "360px" :height "760px" :anchor "top right")
+    :geometry (geometry :x "8px" :y "8px" :width "360px" :height "1040px" :anchor "top right")
     :namespace "control_center"
     :stacking "fg"
-    (popup
-        (month)
-        (box :visible {arraylength(notifs.items) > 0 || notifs.undo} (history))))
+    (box :orientation "v" :space-evenly false
+        (box :class "panel popup" :orientation "v" :space-evenly false (month))
+        (box :class "panel popup below" :orientation "v" :space-evenly false :visible {clip.count > 0 || clip.undo}
+            (section_head :name "clips" :icon "" :label "Clipboard" :some {clip.count > 0} :undo {clip.undo}
+                          :detail {clip.count == 0 ? "Cleared" : "${clip.count} ${clip.count == 1 ? 'item' : 'items'}"})
+            (section_body :name "clips" :some {clip.count > 0}
+                (rows :many {arraylength(clips) > 5} :height {min(arraylength(clips) * 64, 544)} :extra 0
+                    (box :orientation "v" :space-evenly false (for c in {(section == "clips" || filled == "clips") && arraylength(clips) < 6 ? clips : "[]"} (clip :c c)))
+                    (box :orientation "v" :space-evenly false (for c in {(section == "clips" || filled == "clips") && arraylength(clips) > 5 ? clips : "[]"} (clip :c c))))))
+        (box :class "panel popup below" :orientation "v" :space-evenly false :visible {arraylength(notifs.items) > 0 || notifs.undo}
+            (section_head :name "notifs" :icon "" :label "Notifications" :some {arraylength(notifs.items) > 0} :undo {notifs.undo || gone_count > 0}
+                          :detail {arraylength(notifs.items) == 0 ? "Cleared" : section == "notifs" ? "${arraylength(notifs.items)} ${arraylength(notifs.items) == 1 ? 'item' : 'items'}" : arraylength(notifs.items) == 1 ? notifs.items[0].summary : "${notifs.items[0].summary} and ${arraylength(notifs.items) - 1} more"})
+            (section_body :name "notifs" :some {arraylength(notifs.items) > 0}
+                (rows :many {arraylength(notifs.items) > 5} :height {min(arraylength(notifs.items) * 64, 544)}
+                      :extra {min(544 - min(arraylength(notifs.items) * 64, 544), note_size)}
+                    (box :orientation "v" :space-evenly false (for n in {(section == "notifs" || filled == "notifs") && arraylength(notifs.items) < 6 ? notifs.items : "[]"} (message :n n)))
+                    (box :orientation "v" :space-evenly false (for n in {(section == "notifs" || filled == "notifs") && arraylength(notifs.items) > 5 ? notifs.items : "[]"} (message :n n))))))
+        (eventbox :vexpand true :onclick "scripts/control_center close &" (box))))
 
 ;; --- Widgets ---
 (defwidget popup []
@@ -112,43 +134,97 @@
                 (for d in w
                     (label :class "day ${d.kind}" :halign "center" :valign "center" :text {d.day}))))))
 
-;; Newest first. With more than four it scrolls, and half of the next one shows that there is more.
-;; Rows are 54 high, but not an unfolded one. A scroll can't work out its own height, so up to four
-;; go in a plain box, which can.
-(defwidget history []
-    (box :class "history" :orientation "v" :space-evenly false
-        (box :class "history-head" :orientation "h" :space-evenly false :spacing 16
-            (label :class "heading" :halign "start" :hexpand true
-                   :text {arraylength(notifs.items) > 0 ? "Notifications" : "Notifications cleared"})
-            (button :class "clear" :visible {notifs.undo} :tooltip "Bring back what was just removed" :onclick "scripts/notifs.sh undo &" "Undo")
-            (button :class "clear" :visible {arraylength(notifs.items) > 0} :onclick "scripts/notifs.sh clear &" "Clear all"))
-        (box :class "notes" :orientation "v" :space-evenly false :visible {arraylength(notifs.items) < 5 && arraylength(notifs.items) > 0}
-            (for n in {arraylength(notifs.items) < 5 ? notifs.items : "[]"} (message :n n)))
-        (scroll :vscroll true :hscroll false :visible {arraylength(notifs.items) > 4}
-                :height {243 + (note == -1 ? 0 : min(note_lines, 7) * 17)}
-            (box :orientation "v" :space-evenly false
-                (for n in {arraylength(notifs.items) > 4 ? notifs.items : "[]"} (message :n n))))))
+;; Clipboard and notifications are the same thing twice: a row that stays put as the header, and a
+;; list that opens under it. One at a time (scripts/unfold.sh). A list's rows only exist while it is
+;; open or closing: building them all would make the panel itself open late. Up to five rows go in a
+;; plain box, because a scroll can't work out its own height.
+(defwidget section_head [name icon label detail some undo]
+    (overlay
+        (button :class "head ${section == name ? 'open' : ''}" :onclick "${EWW_CMD} update filled=${section == name ? name : section} section=${section == name ? 'none' : name} & scripts/unfold.sh ${section == name ? 'none' : name} &"
+            (box :orientation "h" :space-evenly false :spacing 14
+                (box :class "notif-pic" :valign "center" (label :class "glyph" :hexpand true :text icon))
+                (box :orientation "v" :space-evenly false :valign "center" :hexpand true
+                    (label :class "note-title" :xalign 0 :text label)
+                    (label :class "line" :xalign 0 :limit-width 32 :text detail))
+                (label :class "chevron" :valign "center" :text {section == name ? "" : ""})))
+        (box :class "acts" :halign "end" :valign "center" :space-evenly false :visible {section == name}
+            (button :class "clear" :visible undo :tooltip "Bring back what was just removed" :onclick "scripts/${name}.sh undo &" "Undo")
+            (button :class "clear" :visible some :onclick "scripts/${name}.sh clear &" "Clear all"))))
 
-;; Icon, title, time and text. A click unfolds the whole text, with the app and the exact time.
+;; The space opens first, then the rows fade in, like in the control center. A bit longer than there,
+;; because it has further to go
+(defwidget section_body [name some]
+    (revealer :transition "slideup" :duration "240ms" :reveal {section == name && some}
+        (box :class "body ${section == name ? 'shown' : ''}" :orientation "v" :space-evenly false (children))))
+
+;; A click copies it again and closes the panel, ready to paste
+(defwidget clip [c]
+    (eventbox :class "notif"
+        (overlay
+            (button :class "row" :onclick "scripts/clips.sh pick ${c.id} & scripts/control_center close &"
+                (box :orientation "h" :space-evenly false :spacing 14
+                    (box :class "notif-pic ${c.look == '' ? '' : 'photo'}" :valign "center"
+                         :style {c.kind == "picture" ? "background-image: url('${clip.store}/${c.look}.png');" : c.kind == "color" ? "background-color: ${c.look};" : ""}
+                        (label :class "glyph" :hexpand true :text {c.kind == "text" ? "" : c.kind == "link" ? "" : ""}))
+                    (box :class "note-text" :orientation "v" :space-evenly false :valign "center" :hexpand true
+                        (label :class "note-title" :xalign 0 :limit-width 26 :text {c.text})
+                        (label :class "line" :xalign 0 :text {c.about}))))
+            (label :class "time" :halign "end" :valign "center" :text {c.when})
+            (button :class "cross" :halign "end" :valign "center" :tooltip "Remove" :onclick "scripts/clips.sh hide ${c.id} &"
+                (label :class "glyph" :text "")))))
+
+;; Few rows are as high as they are. Many scroll, and a scroll needs to be told its height: it lies over
+;; an empty box that has it, which can grow smoothly when a message is opened (:extra).
+;; No :visible here: eww 0.6 hides a list again the first time it should show
+(defwidget rows [many height extra]
+    (box :orientation "v" :space-evenly false
+        (revealer :transition "none" :reveal {!many} (children :nth 0))
+        (revealer :transition "none" :reveal many
+            (overlay
+                (box :class "room" :style "min-height: ${many ? height + (note != -1 ? extra : 0) : 1}px;")
+                (scroll :vscroll true :hscroll false (children :nth 1))))))
+
+;; One message, or a group of them. The row never changes its size; a click opens the whole text or
+;; the messages under it. Those are only built then.
 ;; Nothing in here may switch :visible. In a list that changed while it was open, eww 0.6 hides a
 ;; widget again the first time it should show.
 ;; The cross lies over the end of the row, not inside it, so a click never counts for both.
 (defwidget message [n]
     (eventbox :class "notif ${note == n.id ? 'open' : ''}"
-        (overlay
-            (button :class "row" :onclick "${EWW_CMD} update note=${note == n.id ? -1 : n.id} note_lines=${n.lines}"
-                (box :orientation "h" :space-evenly false :spacing 14
-                    (box :class "notif-pic ${n.kind} ${n.urgent ? 'urgent' : ''}" :valign {note == n.id ? "start" : "center"}
-                         :style {n.icon == "" ? "" : "background-image: url('${n.icon}');"}
-                        (label :class "glyph" :hexpand true :text {n.icon == "" ? "" : ""}))
-                    (box :class "note-text" :orientation "v" :space-evenly false :valign "center" :hexpand true
-                        (label :class "note-title" :xalign 0 :wrap true :wrap-mode "wordchar"
-                               :show-truncated {note != n.id} :limit-width {note == n.id ? 1000 : 30} :text {n.summary})
-                        (box :orientation "h" :space-evenly false
-                            (label :class "when" :text {note == n.id || n.when == "" ? "" : n.body == "" ? n.when : "${n.when}  ·  "})
-                            (label :class "net-detail" :xalign 0 :hexpand true :wrap true :wrap-mode "wordchar"
-                                   :show-truncated {note != n.id} :limit-width {note == n.id ? 1000 : 27} :text {note == n.id ? n.full : n.body}))
-                        (revealer :transition "none" :reveal {note == n.id && n.about != ""}
-                            (label :class "when about" :halign "start" :text {n.about})))))
-            (button :class "cross" :halign "end" :valign {note == n.id ? "start" : "center"} :tooltip "Remove" :onclick "scripts/notifs.sh hide ${n.id} &"
-                (label :class "glyph" :text "")))))
+        (box :orientation "v" :space-evenly false
+            (overlay
+                (button :class "row" :onclick "${EWW_CMD} update was=${note} note=${note == n.id ? -1 : n.id} ${note == n.id ? "" : "note_size=${n.size} gone_count=0"} & scripts/unfold.sh message &"
+                    (box :orientation "h" :space-evenly false :spacing 14
+                        (box :class "notif-pic ${n.kind} ${n.urgent ? 'urgent' : ''}" :valign "center"
+                             :style {n.icon == "" ? "" : "background-image: url('${n.icon}');"}
+                            (label :class "glyph" :hexpand true :text {n.icon != "" ? "" : n.count > 1 && n.chat ? "" : ""}))
+                        (box :class "note-text" :orientation "v" :space-evenly false :valign "center" :hexpand true
+                            (label :class "note-title" :xalign 0 :limit-width 26 :text {n.summary})
+                            (label :class "line" :xalign 0 :limit-width 29 :text {note != n.id ? n.body : gone_count == 0 || n.count == 1 ? n.about : "${n.count - gone_count} ${n.chat ? 'message' : 'notification'}${n.count - gone_count == 1 ? '' : 's'}"}))))
+                (label :class "time" :halign "end" :valign "center" :text {note == n.id ? "" : n.when})
+                (button :class "cross" :halign "end" :valign "center" :tooltip {n.count > 1 ? "Remove all ${n.count - (note == n.id ? gone_count : 0)}" : "Remove"} :onclick "scripts/notifs.sh hide ${n.id} &"
+                    (label :class "glyph" :text "")))
+            (revealer :transition "slideup" :duration "200ms" :reveal {note == n.id}
+                (box :class "bits ${note == n.id ? 'shown' : ''}" :orientation "v" :space-evenly false
+                    (box :orientation "v" :space-evenly false
+                        (for m in {(note == n.id || was == n.id) && !n.tall ? n.bits : "[]"} (bit :m m :n n)))
+                    (revealer :transition "none" :reveal {n.tall}
+                        (scroll :vscroll true :hscroll false :height {n.tall ? 224 : 1}
+                            (box :orientation "v" :space-evenly false
+                                (for m in {(note == n.id || was == n.id) && n.tall ? n.bits : "[]"} (bit :m m :n n))))))))))
+
+;; One message, newest first. The title is only there if the row doesn't say it already.
+;; In a group it has a cross of its own, in the place of the time
+(defwidget bit [m n]
+    (revealer :transition "slideup" :duration "200ms" :reveal {!(gone =~ ",${m.id},")}
+        (eventbox :class "bit ${gone =~ ',${m.id},' ? 'gone' : ''}"
+            (overlay
+                (box :class "bit-body" :orientation "h" :space-evenly false :spacing 14
+                    (box :orientation "v" :space-evenly false :hexpand true
+                        (label :class "bit-title" :xalign 0 :wrap true :wrap-mode "wordchar" :visible {m.title != ""} :text {m.title})
+                        (label :class "bit-text" :xalign 0 :wrap true :wrap-mode "wordchar" :visible {m.text != ""} :text {m.text}))
+                    (label :class "when" :valign "start" :text {m.when}))
+                (revealer :halign "end" :valign "start" :transition "none" :reveal {n.count > 1}
+                    (button :class "cross" :tooltip "Remove"
+                            :onclick "${EWW_CMD} update gone=${gone}${m.id}, gone_count=${gone_count + 1} note_size=${n.tall ? note_size : max(note_size - m.size, 0)} & scripts/notifs.sh drop ${m.id} ${n.id} &"
+                        (label :class "glyph" :text "")))))))

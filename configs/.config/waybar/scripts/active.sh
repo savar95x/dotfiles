@@ -4,7 +4,7 @@
 # Same colour as the hover in style.css.
 case "$1" in
 	wifi) id=network ;;
-	battery) id=power ;;
+	battery) id="power .module" ;; # icon and percentage, see style.css
 	bluetooth | clock) id=$1 ;;
 	controlpanel) id=custom-controlpanel ;;
 	*) id= ;;

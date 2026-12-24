@@ -1,0 +1,14 @@
+# Opens its own terminal instead of asking for one (Terminal=true): xdg-open ignores that, and
+# nvim would run unseen
+[Desktop Entry]
+Type=Application
+Name=Neovim
+GenericName=Text editor
+Comment=Edit text files
+TryExec=nvim
+Exec=term nvim %F
+Terminal=false
+Icon=nvim
+Categories=Utility;TextEditor;Development;
+Keywords=Text;editor;
+MimeType=text/plain;text/x-makefile;text/x-c++hdr;text/x-c++src;text/x-chdr;text/x-csrc;text/x-java;text/x-tex;text/x-c;text/x-c++;application/x-shellscript;application/json;application/xml;

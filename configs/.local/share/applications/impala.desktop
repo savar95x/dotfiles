@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Impala
+GenericName=Wifi
+Comment=Connect to wireless networks
+Icon=preferences-system-network
+Categories=System;ConsoleOnly;
+Exec=impala
+Terminal=true

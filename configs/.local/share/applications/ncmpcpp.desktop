@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ncmpcpp
+GenericName=Music player
+Comment=Play the music in mpd
+Icon=multimedia-audio-player
+Categories=AudioVideo;Audio;Player;ConsoleOnly;
+Exec=ncmpcpp
+Terminal=true

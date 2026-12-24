@@ -1,0 +1,89 @@
+#!/bin/sh
+# opener FILE...    what lf opens files with. The first file decides for all of them.
+#
+# Each line below names the apps for a type, best first. The first one installed is used, so
+# everything after it is a backup. What isn't listed goes to xdg-open, which has its own backups
+# in ~/.config/mimeapps.list. Works the same on Wayland and X11.
+#   gui   a window of its own; lf stays usable
+#   tui   takes over this terminal until it is closed
+
+notify() { notify-send -a scripts "lf" "$1"; }
+
+have() { # have "CMD ARGS": is it installed?
+	set -- $1
+	if [ "$1" = appimage ]; then
+		ls "$HOME/.local/bin/$2"*.AppImage > /dev/null 2>&1
+	else
+		command -v "$1" > /dev/null
+	fi
+}
+
+pick() { # pick "APP|APP|...": the first one installed, in $app
+	rest=$1
+	while [ "$rest" ]; do
+		app=${rest%%|*}
+		[ "$app" = "$rest" ] && rest= || rest=${rest#*|}
+		have "$app" && return
+	done
+	return 1
+}
+
+gui() {
+	apps=$1
+	shift
+	pick "$apps" || { notify "None of these is installed: $(echo "$apps" | sed 's/|/, /g')"; exit 1; }
+	setsid -f $app "$@" > /dev/null 2>&1
+	exit
+}
+
+tui() {
+	apps=$1
+	shift
+	pick "$apps" || { notify "None of these is installed: $(echo "$apps" | sed 's/|/, /g')"; exit 1; }
+	printf '\033]0;%s %s\007' "${app%% *}" "$1" > /dev/tty
+	NVIM_TEST=1 exec $app "$@"
+}
+
+other() { # with whatever the system has for it
+	for file; do setsid -f "${OPENER:-xdg-open}" "$file" > /dev/null 2>&1; done
+	exit
+}
+
+EDITORS="nvim|vim|vi|nano"
+READERS="sioyek --new-window|zathura|firefox|chromium"
+IMAGES="nsxiv -ab|appimage GIMP|firefox"
+VIDEOS="mpv --save-position-on-quit --ao=pulse -quiet|vlc"
+
+[ $# -gt 0 ] || exit
+case "$(file --mime-type -Lb -- "$1")" in
+	text/csv) tui "sc-im|$EDITORS" "$@" ;;
+	text/html) tui "$EDITORS" "$@" ;; # "o firefox" to look at it
+	text/* | */json | */lua | */javascript | */xml | */x-shellscript | */toml | */yaml | inode/x-empty) tui "$EDITORS" "$@" ;;
+	application/pgp-encrypted) tui "$EDITORS" "$@" ;;
+
+	application/pdf | application/postscript | application/epub* | application/x-cbz | application/vnd.comicbook+zip) gui "$READERS" "$@" ;;
+	image/vnd.djvu*) gui "zathura|sioyek --new-window" "$@" ;;
+
+	image/x-xcf) gui "gimp|appimage GIMP" "$@" ;;
+	image/svg+xml) gui "nsxiv -ab|firefox|appimage GIMP" "$@" ;;
+	image/*) gui "$IMAGES" "$@" ;;
+
+	audio/*) tui "mpv --audio-display=no|vlc" "$@" ;;
+	video/* | application/vnd.rn-realmedia) gui "$VIDEOS" "$@" ;;
+
+	*wordprocessingml* | *opendocument.text* | application/msword | application/rtf) gui "lowriter|libreoffice|abiword" "$@" ;;
+	*spreadsheetml* | *opendocument.spreadsheet* | application/vnd.ms-excel) gui "localc|libreoffice|gnumeric" "$@" ;;
+	*presentationml* | *opendocument.presentation* | application/vnd.ms-powerpoint) gui "loimpress|libreoffice" "$@" ;;
+	*opendocument.graphics*) gui "lodraw|libreoffice" "$@" ;;
+	*opendocument.formula*) gui "lomath|libreoffice" "$@" ;;
+	*opendocument.database*) gui "lobase|libreoffice" "$@" ;;
+
+	application/octet-stream) # "file" doesn't know it: go by the name
+		case "$(printf %s "$1" | tr '[:upper:]' '[:lower:]')" in
+			*.pdf | *.epub | *.mobi | *.cbz) gui "$READERS" "$@" ;;
+			*.mp3 | *.m4a | *.flac | *.opus) tui "mpv --audio-display=no|vlc" "$@" ;;
+			*.ts | *.mp4 | *.mkv | *.webm | *.avi) gui "$VIDEOS" "$@" ;;
+			*) other "$@" ;;
+		esac ;;
+	*) other "$@" ;;
+esac

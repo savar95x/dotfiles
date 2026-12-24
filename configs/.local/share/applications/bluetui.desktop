@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bluetui
+GenericName=Bluetooth
+Comment=Pair and connect devices
+Icon=preferences-system-bluetooth
+Categories=System;ConsoleOnly;
+Exec=bluetui
+Terminal=true

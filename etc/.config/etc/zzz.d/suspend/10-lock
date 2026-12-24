@@ -1,0 +1,12 @@
+#!/bin/sh
+# Locks mango and mutes the speakers before the laptop sleeps. zzz runs this as root and waits for it.
+# setup-system.sh installs it. What it does is in mango/scripts/sleep, run as whoever is logged in.
+for pid in $(pgrep -x mango); do
+	user=$(ps -o user= -p "$pid" | tr -d ' ')
+	run=$(tr '\0' '\n' < "/proc/$pid/environ" | sed -n 's/^XDG_RUNTIME_DIR=//p')
+	for socket in "$run"/wayland-*; do
+		[ -S "$socket" ] || continue
+		${DRY:+echo} su "$user" -c "XDG_RUNTIME_DIR='$run' WAYLAND_DISPLAY='${socket##*/}' ~/.config/mango/scripts/sleep before"
+	done
+done
+exit 0 # sleep anyway

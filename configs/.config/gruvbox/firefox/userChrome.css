@@ -1,0 +1,25 @@
+/* Firefox's menus like the rice's drop-downs (design.md): small corners, a solid surface, room between the rows.
+   setup-defaults.sh links this into the profile and turns on the setting it needs. */
+
+/* the three bars, extensions, bookmarks and every other panel, and the right-click menu */
+panel:not([type="autoscroller"], .selection-callout),
+menupopup {
+	--panel-border-radius: 5px !important;
+	--panel-menuitem-border-radius: 4px !important;
+	--menuitem-border-radius: 4px !important;
+}
+
+menupopup {
+	--panel-background-color: #202020 !important;
+	--panel-border-color: #3a3836 !important;
+	--panel-text-color: #ebdbb2 !important;
+	--panel-padding: 5px !important;
+	--menuitem-padding-block: 5px !important;
+	--menuitem-padding-inline: 10px !important;
+}
+menupopup > :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+	background-color: #323232 !important;
+	color: #ebdbb2 !important;
+}
+menupopup > :is(menu, menuitem)[disabled] { color: #7c6f64 !important; }
+menupopup > menuseparator::before { border-color: #323232 !important; }

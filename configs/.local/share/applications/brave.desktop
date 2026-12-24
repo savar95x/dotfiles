@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Brave
+GenericName=Web browser
+Comment=Browse the web
+Icon=brave-browser
+Categories=Network;WebBrowser;
+Exec=appimage Brave %U
+Terminal=false
+StartupWMClass=brave-browser
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;

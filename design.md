@@ -24,7 +24,8 @@ Modern and sleek, but not a copy of macOS and not a trend piece.
 1. **Solid, no blur, no transparency.** Frosted glass was tried. It looked great alone and
    wrong next to everything else. The one exception is the blurred cover art behind the player.
 2. **Cream first, one blue accent, and colour means state.** Cream is the main colour: text,
-   slider fills. Blue marks connections (Wifi, Bluetooth). A muted mic gets a red icon
+   slider fills. Blue marks connections (Wifi, Bluetooth) and what is selected in a list of files,
+   and the icons in Dolphin's sidebar have it too. A mic that is off gets a red icon
    on a soft red tile (the same red at 28% over the card); solid cream and solid red were too bold.
    Never a different hue per feature, that looked cheap and cluttered;
    but no accent at all looked bland.
@@ -82,6 +83,7 @@ Each step is small on purpose. Neighbouring surfaces should be just distinguisha
 |---|---|
 | Main | `#ebdbb2` |
 | Secondary | `#a89984` |
+| Size and date of files | `#9c958b`, a more neutral grey |
 | On a coloured fill | `#1c1c1c` |
 
 ### Accent and hues
@@ -90,7 +92,9 @@ Each step is small on purpose. Neighbouring surfaces should be just distinguisha
 |---|---|---|
 | Fill | `#cdbb95` | slider fill |
 | Accent | `#7daea3` | Wifi and Bluetooth when connected |
-| Alert | `#d57b76` | the tile of a muted mic, remove on hover, the dot on an urgent message, a low battery |
+| Selected | `#7daea3` | the selected file or folder: the accent, with `#1c1c1c` text and icon, size and date too. Files selected below each other are one block, round only at its ends, with a faint line (`#1c1c1c` at 15%) between them. The open place in a sidebar is only a lighter row, `#333333`, with cream text. |
+| One of a few | `#3d3b38` | the chosen button in a strip (Off, Auto, On), with cream text; the others in the secondary colour. The strip is `#1a1a1a`, not as dark as a slider's trough, with 4px on every side of the chosen one and between the buttons. Not blue, which means connected, and not cream, which competes with the slider below |
+| Alert | `#d57b76` | the tile of a mic that is off, remove on hover, the dot on an urgent message, a low battery |
 
 Colour goes on a small area such as an icon tile, with dark ink on it. Text beside it stays
 cream. Count the colours on screen in the busiest state, with everything on and notifications
@@ -114,9 +118,24 @@ Apps that can't do these should just use the flat surface colours.
 - **Interface:** Geist. 14px body, semibold (600) for labels, 13px in lists, 12px secondary text for
   details, 17px for the one title that matters most. One size up was tried: easier to read, less sleek.
 - **Waybar:** Geist 15px, medium (500). Regular was hard to read and 16px looked big.
-- **Terminal and code:** Fragment Mono 12.
-- **Icons:** Font Awesome 7 Free Solid in eww, Papirus-Dark for app icons in rofi.
-- Label on top, detail below it in the secondary colour. Sentence case.
+  The layout symbol is Geist Mono Medium. A `<span font=...>` without a weight falls back to regular.
+- **Qt apps and file managers:** 15px, medium, as in Waybar. 14px regular was too small and thin. Qt 6 (Dolphin) is
+  between the two, 450: medium was a bit heavy there and regular a bit light. Geist has no such weight, so it is mixed from
+  both (gruvbox/fonts). `general` in qt6ct.conf sets it (400, 450 or 500), the path follows. Qt 6 draws the
+  same otf as Waybar, without the extra thickness Qt gives to otf (see kvantum-places). Other Qt apps get `Geist Qt`, the
+  ttf: at 15px its capitals are 10px high and look flat, those of the otf are 11px.
+- **Terminal and code:** Fragment Mono 12. It only comes as regular and italic, so its medium, semibold and bold are
+  made by `gruvbox/fonts/fragment-mono.py`, with the same letter width. Bold text in foot is the semibold: the full bold
+  is heavy next to the thin regular.
+- **Icons:** Font Awesome 7 Free Solid in eww, Papirus-Dark for app icons in rofi. In file managers
+  Google's Material Symbols, rounded, weight 500, 20px in sidebars and 22px in toolbars, in cream.
+  Dolphin's toolbar and sidebar have weight 400, to go with its text (300 looks dimmer than the text). Its sidebar icons
+  are in the accent, all of them, like on a Mac: cream was plain, and a colour for each place was too busy.
+  Icons for places of your own go in gruvbox/icons/mine, see icons.sh. Menus have the same icons at the same scale (18px
+  with less space around them). No half filled ones, they look bold beside the rest. Missing ones are cut from the font
+  with gruvbox/icons/cut.py, so that none of Papirus's end up between them.
+- Label on top, detail below it in the secondary colour. Sentence case. Folders keep the name they have on disk, also in
+  sidebars: `dlds`, not `Dlds`.
 - No numbers where a shape already says it: sliders carry no percentages.
 
 ## Space and shape
@@ -127,6 +146,10 @@ Defaults, all from the control center:
 - 14px between cards, and between an icon and its text
 - 40px icon tiles in a 76px button, 60px list rows, 26px slider bars, 32px small buttons
 - 440px panel width, 8px from the screen edge
+- Sidebars of file managers: 34px rows that touch, 50px for a disk (a ring for how full it is, free space below the
+  name), 14px from the edge and 12px beside the icons
+- Menus of Qt apps: 27px rows, about as dense as the list of files in Dolphin (26px). 34px looked spaced out beside it
+- The path in Dolphin: no box until the pointer is on it, the open folder in cream, the ones above it secondary
 - Hairlines between rows: `rgba(#ebdbb2, 0.06)`
 - Drop-downs: 340 to 380px wide, centred under their icon, 8px below the bar
 - Bar: 50px high. A lit module is 28px high with 4px corners, 12px of space on both sides of
@@ -137,8 +160,12 @@ Padding should be even on all sides. Don't force a tight gap to make something l
 ## Motion
 
 - **Hover:** in over 30ms, out over 110ms. Colour and opacity only.
-- **Opening a section:** about 110ms. The space opens first, then the content fades in whole.
+- **Opening a section:** about 110ms. The space opens first, then the content fades in whole. The lists
+  in the date drop-down and the mic, colour and display drawers take 240ms (a message 200ms): in 110ms the first
+  frame jumps almost half the way.
   Nothing should be visible while half cut off.
+- **Choosing one of a few:** the lighter part slides to the new one in 110ms (180ms felt slow).
+- **Night light:** the screen glides to a new warmth in about a second. This is the one slow thing: a jump is hard on the eyes.
 - **Swapping:** what is open closes first, then the new thing opens.
 - **Becoming a page:** neighbours fade (60ms), the card grows in place, its content fades in.
   The clicked icon stays put; if it must change places, it fades across instead of jumping.
@@ -160,12 +187,16 @@ Padding should be even on all sides. Don't force a tight gap to make something l
 | The connected network as the first row, under a heading that counts the rows ("10 networks nearby") | The connected network in the heading with Disconnect beside it: two hovers collide, and the arrow stops being a button. A heading with only the name looks empty |
 | Small copies of notification pictures, made as they arrive | Full-size pictures in the panel: it opened almost three times slower |
 | Slight sheen, dim border | Frosted glass, bright panel border |
-| Mic mute and level, colour picker with recent picks | Night light, energy, screenshot, share, lock, do not disturb |
+| Mic switch and level, colour picker with recent picks, night light in a drawer under Display (Off, Auto, On and how warm), opened by a click anywhere around the sliders, with nothing to show for it | An arrow beside the title (it lined up with nothing), the state in small text there, a card or a page for night light, a saturation slider (needs a mango patch), energy, screenshot, share, lock, do not disturb |
 | Rofi: one column, app icons, clear selection | Round corners larger than mango's |
 | Bar in Geist, 15px medium | Inter, 14px regular (too thin), 16px (too big) |
 | Battery drawn as a cream shape with a dim outline, a bolt when plugged in | A battery glyph, no outline |
+| Wifi in the bar drawn like the battery: missing arcs stay visible but dim, a small red "!" when only part of the internet works (no IPv4) | Glyphs with fewer arcs: weak wifi was a lone dot |
 | Battery and memory as two equal rings in one drop-down, made of the control center's parts: a tile for the icon, a slider's fill around it, on a track lighter than the menu (near-black looked like a hole), with one list of apps for both | A bar under each (busier), thick vertical bars (too loud), memory as an afterthought under the battery, or in the control center, which stays for controls |
 | Hover on a message is a rounded shape around it | A band from edge to edge; between rows without lines it looks torn off |
+| The date drop-down as separate windows, 8px apart: calendar, clipboard, notifications at the bottom where they can grow. Clipboard and notifications are the same parts twice: a row that stays put as the header, and a list that slides open under it, one at a time; notifications stay the way they were left | Two different headers, the last five copies with a "Show all" page behind them, lists that pop open. Everything on one surface: next to the calendar's even spacing the list looked cluttered. Tiles with initials, a card for each group, only one week of the calendar |
+| Notifications in groups: one per app, and in browsers and chat apps one per chat. A row is a name, one line of text and the time, 64px high, 14px and 13px. A click unfolds the messages, newest first, each with a cross of its own where its time is; a removed one slides away and the rest stays where it is | A row for each message, a count and a time in front of the text (too much in one row), 13px and 12px text |
+| Rows that are hidden are not built until they show | Building them all: the panel opened a third slower |
 | Drop-downs for Wifi, Bluetooth, battery and calendar | The same details as notifications or tooltips |
 | An icon stays lit while its panel is open | A separate colour for open and hover |
 | Close by clicking the icon again or outside | Escape to close |
@@ -179,6 +210,18 @@ Padding should be even on all sides. Don't force a tight gap to make something l
 - **rofi:** liked as it is. It blended into the terminal at first, so it has a brighter border
   (`#4a4643`) and a `#1c1c1c` background. That is a deliberate exception.
 - **mango:** 5px corners, 1px borders, 3px gaps. Everything else follows its corners.
+- **mango's keys:** `bind.conf` is also the text of the cheat sheet (Super+/, `scripts/keys`). A `## Heading` starts a section
+  and a `#: Description` names the keys below it, up to an empty line. Super is for windows and mango. Ctrl+arrows,
+  Ctrl+Shift+arrows and Alt+Left/Right belong to apps: they were taken once, and text selection and Firefox's back broke.
+- **Window rules:** only for apps that are installed. Dialogs and small tools float, a password prompt stays on top and
+  keeps the keyboard, chat opens on tag 5 without going there, games on 9. No opacity.
+- **Lock and sleep:** swaylock, plain black. Closing the lid locks and mutes first (`mango/scripts/sleep`): a sound card that
+  falls asleep while it plays can wake up very loud. mango calls it (`switchbind`), and once `setup-system.sh` has run,
+  zzz does too, which waits for it. Only acpid handles the lid; with elogind as well the laptop slept twice.
+- **Firefox:** `gruvbox/firefox/userChrome.css`. Panels like the three bars have 5px corners instead of 24px and keep the
+  colours of the theme; the right-click menu is a drop-down like those under the bar.
+- **mango's bars** (grouped windows, monocle tabs): Geist 10, a card with secondary text, the current one a tile
+  with cream text.
 - **foot:** background `#151515`, foreground `#fbf1c7`. Its hues are the source for the table above.
 - **Waybar:** same `#151515` background, stays the bar because of its built-in tag support.
   Modules have no surface until they are lit. Current tag cream, the others `#928374`, an urgent
@@ -186,21 +229,25 @@ Padding should be even on all sides. Don't force a tight gap to make something l
   Clicks mean the same everywhere: left opens the main thing, right the full app or the other
   option, scrolling changes it (tag, song, brightness, volume). One swipe is one tag or song.
   No tooltip where there is a drop-down.
-- **mako:** colours predate this document. Not redesigned yet.
+- **mako:** the drop-down's surface: `#202020`, its border, 5px corners, Geist. Red border when critical.
+- **GTK, libadwaita and Qt:** all take their colours from `configs/.config/gruvbox`.
+- **nsxiv, sioyek, Zathura, btm, btop:** `#151515` with cream, blue for what is selected. nsxiv is an X11 app: its
+  colours are in `x11/xresources`, which `mango/autostart.sh` loads.
+- **Zed:** `zed/themes/gruvbox-extra-hard.json`. The editor, sidebar and bars are all the background, separated by the border;
+  menus are cards. Code has the roles that gruvbox-material gives it in nvim, the terminal has foot's colours.
+- **dunst (dwm only):** keeps its old look on purpose.
+- **Cursor:** Simp1e at 24 everywhere, its smallest real size.
 
 ### Known mismatches
 
 Not decisions, just things nobody has aligned yet:
 
-- Mako popups use `#202020`, 4px corners and generic system fonts.
-- GTK apps use stock dark Adwaita. Zathura uses an older, lighter gruvbox.
+None known.
 
 ## Open
 
 Ideas are welcome here. Nothing below is decided.
 
-- **App themes:** GTK, Zathura, Zed, btop. The surfaces table is the starting point; an app
-  with more layers may need steps in between.
 - **Notifications popups:** could share the look of the rows under the calendar.
 - **Character in the idle state:** with no music and nothing connected, things can look empty.
   Solve it with better composition, not with more colour.
@@ -212,7 +259,7 @@ Ideas are welcome here. Nothing below is decided.
 
 - Go in small steps and look at a screenshot each time (`grim`). Judge it next to a terminal
   and Waybar, not alone.
-- Try real content: long titles, no music, many notifications, nothing connected, mic muted.
+- Try real content: long titles, no music, many notifications, nothing connected, mic off.
 - Keep a copy before a big visual change, so it is easy to go back.
 - If a change goes against a rule, show it as an experiment beside the original.
 - When something is settled or rejected, update this file.
@@ -226,6 +273,14 @@ Ideas are welcome here. Nothing below is decided.
   a height instead.
 - `eventbox` ignores padding; put it on the box inside.
 - Never put outside text (song titles, network names) into an `:onclick` command. Pass an id.
+- Mic off means apps find no microphone (`scripts/mic.sh`). Muting was tried: apps record silence and nobody notices.
+- An `eventbox` around a slider also gets its clicks, and a `button` around one takes them all. So on the
+  display card only the parts around the controls are clickable (`around` and `between` in `eww.yuck`).
+- What slides in the strip is its background picture (`assets/thumb.svg`): GTK can move that without laying
+  the panel out again. The sizes are fixed, so another panel width means changing them in `.modes`.
+- Night light on mango is `scripts/night.py`, which stays running and glides. gammastep was tried: for a new
+  warmth it has to start again, and the screen jumps. On dwm it is still gammastep (`scripts/night.sh` picks).
+  Both take the times from `gammastep/config.ini`. The warmth counts for On and Auto alike.
 - Open and close panels only through `scripts/control_center` and `scripts/panel.sh`. They keep the
   icon in the bar lit, and they stop a slow answer from starting a second eww (`scripts/eww.sh`).
 - A drop-down's `:x` centres it under its icon. Changing widths in the bar means changing it too.
@@ -237,4 +292,9 @@ Ideas are welcome here. Nothing below is decided.
 - GTK's CSS is limited: `font-weight` only in steps of 100, no `font-variation-settings`.
 - `scripts/active.sh` writes `active.css`, which lights the icon of the open panel. The bar needs that
   file to start. Its colour has to match the hover in `style.css`.
+- The wifi icon is a picture from `icons/`, picked in `style.css` by the module's class. `linked` means connected
+  without an IPv4 address; it also shows for a moment while connecting.
+- Cut gaps out of drawn icons with a mask, not with the bar's colour: that leaves a dark edge when the module is lit.
 - Icons and text bring their own space, so measure padding on a screenshot.
+- Everything in the bar reacts over its full height, not only on the pill. So the 11px margin goes on
+  the part inside what can be clicked, never on a group or a button.

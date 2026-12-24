@@ -35,6 +35,7 @@
         "hide-empty": true,
         "overview-label": "Overview",
         "on-click": "activate",
+        "cursor": "pointer", // without this it turns into the normal one on a tag
         "on-click-right": "toggle", // show that tag next to the current one
         // One tag per swipe, only through tags with windows, like SUPER + scroll
         "smooth-scrolling-threshold": 0.9,
@@ -58,7 +59,7 @@
     "custom/mango-layout": {
         "exec": "~/.config/waybar/scripts/mango-layout.sh",
         "return-type": "json",
-        "format": "<span font='Geist 16px'>{}</span>",
+        "format": "<span font='Geist Medium 16px'>{}</span>",
         "on-click": "mmsg dispatch switch_layout",
         "on-click-right": "mmsg dispatch setlayout,tile" // straight back to normal
     },
@@ -76,7 +77,7 @@
         "format-disconnected": "",
         "format-stopped": "",
         "state-icons": {
-            "playing": "<span font='material symbols rounded 17px' rise='-2000'>music_note</span>",
+            "playing": "<span font='material symbols rounded 17px' rise='-3000'>music_note</span>",
             "paused": "<span font='material symbols rounded 17px' rise='-2000'>pause</span>"
         },
         "max-length": 40,
@@ -94,7 +95,7 @@
         "format": "",
         "format-disabled": "",
         "format-connected": "<span font='18px'></span>",
-        "format-connected-battery": "<span font='material symbols rounded 18px' rise='-2000'>bluetooth</span>   <span color='#a89984'>{device_battery_percentage}%</span>",
+        "format-connected-battery": "<span font='18px' rise='-4000'></span> <span color='#a89984'>{device_battery_percentage}%</span>",
         "tooltip": false,
         "on-click": "~/.config/eww/scripts/panel.sh bluetooth",
         "on-click-right": "st -c floating -g 80x20 -e bluetui"
@@ -145,9 +146,10 @@
     "network": {
         "interface": "wlan0",
         "interval": 60,
-        "format-wifi": "<span font='18px'>{icon}</span>",
-        "format-disconnected": "<span font='18px' color='#928374'></span>",
-        "format-icons": ["", "", ""],
+        // The icon is a picture from icons/, chosen in style.css by state and signal.
+        // Without a "format" for every state the bar shows "wlan0" in the ones left out
+        "format": " ",
+        "states": { "strong": 55, "medium": 45, "weak": 0 }, // from -65 and -75 dBm, as in the wifi panel
         "tooltip": false,
         "on-click": "~/.config/eww/scripts/panel.sh wifi",
         "on-click-right": "st -c floating -g 80x20 -e impala"
@@ -169,7 +171,7 @@
     // Date & Time Combined
     "clock": {
         "interval": 60,
-        "format": "<span color='#a89984'>{0:%a %d %b}</span>   {0:%I:%M}  <span font='13px'>{0:%p}</span>",
+        "format": "<span color='#a89984'>{0:%a %d %b}</span>   {0:%I:%M}  <span font='Medium 13px'>{0:%p}</span>",
         "tooltip": false,
         "on-click": "~/.config/eww/scripts/panel.sh clock",
         "on-click-right": "~/.local/scripts/datenotif" // shows the date and copies it

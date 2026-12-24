@@ -13,7 +13,7 @@ $shadow: 0 3px 4px -1px rgba(0, 0, 0, 0.4); // falls downwards only, so it never
 $ink: #1c1c1c;  // text on a coloured fill
 
 // Cream is the main colour (text, slider fill). Blue is the one accent, for connections.
-// A muted mic gets a soft red tile with a red icon.
+// A mic that is off gets a soft red tile with a red icon.
 $fill: #cdbb95;
 $accent: #7daea3;
 $alert: #d57b76;
@@ -119,15 +119,29 @@ button { all: unset; }
   padding: 16px 20px 18px 20px;
   .level-label { font-weight: 600; }
 }
+// The icon is drawn twice, in the same place: light on the trough, dark on the fill. The fill covers
+// the light one and cuts the dark one off at its edge, so a half covered icon is half and half.
 .bar {
   scale {
     padding: 0;
-    trough { all: unset; background-color: $well; border-radius: 4px; min-height: 26px; }
-    highlight { all: unset; background-color: $fill; border-radius: 4px; min-height: 26px; }
+    trough { all: unset; background-color: $well; border-radius: 4px; min-height: 26px; color: $muted; }
+    highlight { all: unset; background-color: $fill; border-radius: 4px; min-height: 26px; color: $ink; }
     slider { all: unset; min-width: 2px; min-height: 26px; }
+    trough, highlight { background-repeat: no-repeat; background-position: 11px 5px; } // 16 high in 26
   }
 }
-.level-glyph { font-size: 13px; margin-left: 11px; color: $ink; &.bare { color: $muted; } }
+$assets: "${HOME}/.config/eww/assets"; // on a line of its own: eww reads up to the last } of a line as the name
+@each $icon in mic, sound, display, night {
+  .bar.#{$icon} trough, .bar.#{$icon} highlight {
+    background-image: -gtk-recolor(url("#{$assets}/#{$icon}-symbolic.svg"));
+  }
+}
+
+// The display card has its padding inside, as part of what can be clicked
+.level.display { padding: 0; }
+.display-head { padding: 16px 20px 10px 20px; }
+.display .side { min-width: 20px; }
+.display .foot { min-height: 18px; }
 
 // --- Drawers: open card, neck and tray are one lighter shape ---
 $open: #242424;
@@ -137,6 +151,39 @@ $open: #242424;
   box-shadow: none;
   border-radius: 5px 5px 0 0;
   .entry:not(.on) .glyph { background-color: #343434; }
+}
+.level.open {
+  background-color: $open;
+  background-image: none;
+}
+.level .sub { padding: 24px 20px 10px 20px; }
+// One of three. The lighter part is the strip's background picture: moving that slides smoothly, a
+// margin would lay the panel out again for every frame. 4 on every side of it and between the
+// buttons: 4 + 114 + 4 + 114 + 4 + 114 + 4 = 358, the width inside the card.
+.modes {
+  margin-bottom: 14px;
+  min-height: 32px;
+  background-color: #1a1a1a; // not a slider's trough, so not as dark
+  background-repeat: no-repeat;
+  background-position: 4px 4px;
+  border-radius: 4px;
+  transition: background-position 110ms ease-out;
+  &.auto { background-position: 122px 4px; }
+  &.on { background-position: 240px 4px; }
+}
+.mode {
+  padding: 0 2px;
+  &:first-child { padding-left: 4px; }
+  &:last-child { padding-right: 4px; }
+  label {
+    min-width: 114px;
+    font-size: 12px;
+    font-weight: 500;
+    color: $muted;
+    transition: color 110ms ease-out;
+  }
+  &:hover label { color: $fg; transition-duration: 30ms; }
+  &.on label { color: $fg; }
 }
 .neck { min-height: 14px; background-color: $open; }
 // 5px like every other corner, but on the inside; 5 + 2 is half the gap between cards
@@ -157,8 +204,8 @@ $open: #242424;
 // The space opens first (the revealer), the whole shape fades in over it. Nothing is
 // ever seen half cut off.
 .more { transition: background-color 110ms ease-out; }
-.tray-wrap { opacity: 0; transition: opacity 60ms ease-out; }
-.tray-wrap.shown { opacity: 1; transition: opacity 110ms ease-out 50ms; }
+.tray-wrap { opacity: 0; transition: opacity 90ms ease-out; }
+.tray-wrap.shown { opacity: 1; transition: opacity 160ms ease-out 80ms; }
 
 // --- Recent colours ---
 .swatch {

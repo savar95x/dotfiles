@@ -1,2 +1,7 @@
 #!/bin/sh
-xsecurelock
+# lock the screen
+if [ -n "$WAYLAND_DISPLAY" ]; then
+	exec swaylock -f
+else
+	exec xsecurelock
+fi

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=tremc
+GenericName=Torrents
+Comment=Control the transmission daemon
+Icon=transmission
+Categories=Network;FileTransfer;P2P;ConsoleOnly;
+Exec=torrents %U
+Terminal=true
+MimeType=application/x-bittorrent;x-scheme-handler/magnet;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=pulsemixer
+GenericName=Volume mixer
+Comment=Volume and devices, in the terminal
+Icon=multimedia-volume-control
+Categories=AudioVideo;Audio;Mixer;ConsoleOnly;
+Exec=pulsemixer
+Terminal=true

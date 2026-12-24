@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""The last screenshot, small, in the bottom right corner: shot-thumb FILE (takess runs it)
+
+Click it to draw on it, drag it into another app, right-click to send it away. It goes by itself
+after a while, but not while the pointer is on it or it is being dragged.
+"""
+import os, sys
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell
+
+STAYS = 10  # seconds
+WIDTH, HEIGHT = 240, 180  # at most
+GAP = 8  # to the edges of the screen
+
+# Plain grey, so it doesn't tint what is in the picture
+CSS = b"""
+window { background-color: transparent; }
+.frame { padding: 6px; background-color: #202020; border: 1px solid #3a3a3a; border-radius: 5px; }
+.frame.over { background-color: #2a2a2a; }
+"""
+
+file = os.path.abspath(sys.argv[1])
+_, width, height = GdkPixbuf.Pixbuf.get_file_info(file)
+scale = min(WIDTH / width, HEIGHT / height, 1)
+small = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+    file, max(1, round(width * scale)), max(1, round(height * scale)), False)
+
+timer = 0
+grabbed = (0, 0)  # where on the picture the button went down
+
+
+def stay():
+    global timer
+    if timer:
+        GLib.source_remove(timer)
+    timer = 0
+
+
+def leave_soon():
+    global timer
+    stay()
+    timer = GLib.timeout_add_seconds(STAYS, Gtk.main_quit)
+
+
+def pressed(widget, event):
+    global grabbed
+    x, y = picture.translate_coordinates(widget, 0, 0)
+    grabbed = (event.x - x, event.y - y)
+
+
+def released(widget, event):  # not called after a drag
+    if event.button == 3:
+        Gtk.main_quit()
+    elif event.button == 1:
+        # Enter saves over the shot and copies it again
+        os.execvp("satty", ["satty", "-f", file, "-o", file, "--copy-command", "wl-copy -t image/png"])
+
+
+def entered(widget, event):
+    stay()
+    frame.get_style_context().add_class("over")
+
+
+def left(widget, event):
+    frame.get_style_context().remove_class("over")
+    if frame.get_opacity():  # a drag counts as leaving too
+        leave_soon()
+
+
+def drag_begin(widget, context):
+    """The picture itself moves with the pointer, held where it was grabbed. A little see-through,
+    so that the place to drop it stays visible."""
+    stay()
+    w, h = small.get_width(), small.get_height()
+    held = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, w, h)
+    held.fill(0)
+    small.composite(held, 0, 0, w, h, 0, 0, 1, 1, GdkPixbuf.InterpType.NEAREST, 215)
+    x, y = (int(min(max(at, 0), size - 1)) for at, size in zip(grabbed, (w, h)))
+    Gtk.drag_set_icon_pixbuf(context, held, x, y)
+    frame.set_opacity(0)  # it is in the hand now, not in the corner
+
+
+def drag_data(widget, context, data, info, time):
+    data.set_uris([GLib.filename_to_uri(file)])
+
+
+def drag_failed(widget, context, result):  # let go where nothing takes it: back to the corner
+    frame.set_opacity(1)
+    leave_soon()
+    return True
+
+
+def drag_end(widget, context):
+    if not frame.get_opacity():  # dropped
+        Gtk.main_quit()
+
+
+css = Gtk.CssProvider()
+css.load_from_data(CSS)
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+
+window = Gtk.Window()
+GtkLayerShell.init_for_window(window)
+# for mango's rule about this name: no animation, so it is never in the next shot
+GtkLayerShell.set_namespace(window, "control_center")
+GtkLayerShell.set_layer(window, GtkLayerShell.Layer.OVERLAY)
+for edge in (GtkLayerShell.Edge.BOTTOM, GtkLayerShell.Edge.RIGHT):
+    GtkLayerShell.set_anchor(window, edge, True)
+    GtkLayerShell.set_margin(window, edge, GAP)
+
+picture = Gtk.Image.new_from_pixbuf(small)
+frame = Gtk.Box()
+frame.get_style_context().add_class("frame")
+frame.add(picture)
+press = Gtk.EventBox()
+press.add(frame)
+window.add(press)
+
+press.drag_source_set(Gdk.ModifierType.BUTTON1_MASK, [], Gdk.DragAction.COPY)
+press.drag_source_add_uri_targets()
+for signal, handler in {
+    "button-press-event": pressed, "button-release-event": released,
+    "enter-notify-event": entered, "leave-notify-event": left,
+    "drag-begin": drag_begin, "drag-data-get": drag_data, "drag-failed": drag_failed, "drag-end": drag_end,
+}.items():
+    press.connect(signal, handler)
+press.add_events(Gdk.EventMask.ENTER_NOTIFY_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK)
+press.connect("realize", lambda w: w.get_window().set_cursor(Gdk.Cursor.new_from_name(w.get_display(), "pointer")))
+
+window.show_all()
+leave_soon()
+Gtk.main()
