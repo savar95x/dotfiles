@@ -1,7 +1,7 @@
 <div align=center>
 <h1>~/dotfiles</h1>
 <img width=49% src=.assets/mango/tile.jpg />
-<img width=49% src=.assets/mango/control.jpg />
+<img width=49% src=.assets/mango/launcher.jpg />
 
 <br><br>
 
@@ -22,9 +22,7 @@ My dwm, openbox, berry and 2bwm rices are in the [old README](README.old.md).
 <img width=49% src=.assets/mango/lf.jpg />
 <img width=49% src=.assets/mango/files.jpg />
 <br><br>
-<img width=98% src=.assets/mango/launcher.jpg />
-<br><br>
-<img width=98% src=.assets/mango/panels.jpg />
+<img width=98% src=.assets/mango/widgets.jpg />
 </div>
 
 # Overview
