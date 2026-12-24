@@ -1,6 +1,7 @@
 <div align=center>
 <h1>~/dotfiles</h1>
-<img width=98% src=.assets/mango/desktop.png />
+<img width=49% src=.assets/mango/tile.jpg />
+<img width=49% src=.assets/mango/control.jpg />
 
 <br><br>
 
@@ -12,17 +13,18 @@
 <br><br>
 </div>
 
-My setup on Void Linux: [mango](https://github.com/mangowm/mango) (Wayland), waybar, eww and rofi, in a dark gruvbox. Every colour, size and space follows [design.md](design.md).
+Void Linux with [mango](https://github.com/mangowm/mango) (Wayland), waybar, eww and rofi. Gruvbox, but darker. The colours and sizes are in [design.md](design.md).
 
-The dwm, openbox, berry and 2bwm rices are in the [old README](README.old.md), with the older screenshots. Their configs are still in this repo.
+My dwm, openbox, berry and 2bwm rices are in the [old README](README.old.md).
 
 # Gallery
 <div align=center>
-<img width=98% src=.assets/mango/panels.png />
-<img width=49% src=.assets/mango/rofi.png />
-<img width=49% src=.assets/mango/keys.png />
-<img width=49% src=.assets/mango/files.png />
-<img width=49% src=.assets/mango/zed.png />
+<img width=49% src=.assets/mango/lf.jpg />
+<img width=49% src=.assets/mango/files.jpg />
+<br><br>
+<img width=98% src=.assets/mango/launcher.jpg />
+<br><br>
+<img width=98% src=.assets/mango/panels.jpg />
 </div>
 
 # Overview
@@ -48,17 +50,15 @@ The dwm, openbox, berry and 2bwm rices are in the [old README](README.old.md), w
 | fonts | Geist, Fragment Mono (its bolder weights are made [here](configs/.config/gruvbox/fonts)), Inter | [fontconfig](configs/.config/fontconfig) |
 
 # Install
-For a fresh Void Linux (glibc) with a user that can use `sudo`. Run the blocks in order, as that user, in one terminal. Everything goes into your home, except the packages, mango (`/usr/bin`) and a few system settings in step 6.
+For a fresh Void (glibc). Run the blocks in order, as your own user, in one terminal. What is built from source is pinned to a version that works with these configs.
 
-The programs that are built from source are pinned to versions that work with these configs, so this keeps working when they change.
-
-### 0. Void itself
-Skip this if you already have a Void with your own user.
+### 0. Void
+Skip this if you already have it.
 1. Put the **base** image, `x86_64` and **glibc**, from [voidlinux.org/download](https://voidlinux.org/download/) on a USB stick and boot it.
-2. Log in as `root` with the password `voidlinux` and run `void-installer`. Go through the menu from top to bottom. As the source take *Network*. When it makes your user, leave the group `wheel` on: that is what allows `sudo`.
-3. Reboot without the stick and log in as your user. Check that you are online with `ping -c 1 voidlinux.org`. A cable just works; for wifi see the [handbook](https://docs.voidlinux.org/config/network/wpa_supplicant.html).
+2. Log in as `root` with the password `voidlinux` and run `void-installer`. Go down the menu, with *Network* as the source. Keep your user in the group `wheel`, for `sudo`.
+3. Reboot, log in and check that you are online: `ping -c 1 voidlinux.org`. A cable just works, for wifi see the [handbook](https://docs.voidlinux.org/config/network/wpa_supplicant.html).
 
-Nothing below needs a desktop yet. To copy the blocks instead of typing them, log in over `ssh` from another computer.
+To paste the blocks instead of typing them, log in over `ssh` from another computer.
 
 ### 1. Packages
 ```bash
@@ -207,15 +207,14 @@ The bar looks for the wifi card `wlan0`. If `ip link` calls yours something else
 ### 7. Log in
 Reboot and log in on tty1. mango starts by itself, with sound, the bar and the wallpaper. For wifi press `SUPER`+`SHIFT`+`W`, and for all the keys `SUPER`+`/`.
 
-Things that are about my laptop, to change if yours differs:
+Made for my laptop, change these if yours is different:
 - [monitor.conf](configs/.config/mango/monitor.conf): a 1920x1200 screen called `eDP-1`, and one on HDMI. `mmsg get all-monitors` shows yours.
 - `xkb_rules_layout` in [config.conf](configs/.config/mango/config.conf): a US keyboard, with Caps Lock as Escape.
-- the brightness of the laptop's own screen is changed by `acpid`; [bright](configs/.config/mango/scripts/bright) only shows it, and does the changing for an external screen. If the keys show a number that never moves, `light -A 5` and `light -U 5` do it by hand: put them in [bind.conf](configs/.config/mango/bind.conf).
+- the brightness keys: `acpid` does the laptop's own screen. If yours does not change, use `light -A 5` and `light -U 5` in [bind.conf](configs/.config/mango/bind.conf).
 
 ### Extras
-None of the rest depends on these.
 - [auto-cpufreq](https://github.com/AdnanHodzic/auto-cpufreq), for the battery: clone it and run `sudo ./auto-cpufreq-installer`
-- [Zed](https://zed.dev): `curl -f https://zed.dev/install.sh | sh`. Its theme and settings are already here
+- [Zed](https://zed.dev): `curl -f https://zed.dev/install.sh | sh`. The theme and settings are in here
 - `earlyoom` and `chrony`: install them and link their services like in step 6
 - `~/.config/etc` has old system configs (iwd, hostapd, X11) that I look things up in
 
@@ -227,38 +226,28 @@ dbus-run-session make -C ~/.config/gruvbox install
 If a Qt update breaks the small Kvantum plugin, apps fall back to plain Kvantum. `make -C ~/.config/gruvbox places` builds it again.
 
 # Keys
-`SUPER` is the windows key. `SUPER`+`/` shows all of them, and you can search in it. It reads [bind.conf](configs/.config/mango/bind.conf), so it is always up to date. These are the ones to start with:
+`SUPER`+`/` lists all of them, straight from [bind.conf](configs/.config/mango/bind.conf).
+<div align=center>
+<img width=98% src=.assets/mango/keys.jpg />
+</div>
 
-| Key | What it does |
+To get started:
+
+| Key | |
 | --- | --- |
-| `SUPER`+`/` | every key |
 | `SUPER`+`Enter` | terminal |
 | `SUPER`+`P` | launcher |
-| `SUPER`+`SHIFT`+`E` | control center |
-| `SUPER`+`V` | clipboard history |
-| `SUPER`+`S` | list of my [scripts](scripts/.local/scripts) |
-| `SUPER`+`SHIFT`+`S` | screenshot: click a window or drag an area. Add `CTRL` for the whole screen |
 | `SUPER`+`R` / `M` | lf / ncmpcpp |
-| `SUPER`+`SHIFT`+`W` / `B` / `M` / `G` | wifi / bluetooth / volume / processes |
-| `SUPER`+`SHIFT`+`C` | close the window |
-| `SUPER`+arrows, or `SUPER`+`J` / `K` | focus the window there, or the next / previous one |
-| `SUPER`+`SHIFT`+arrows | swap with the window there |
-| `SUPER`+`SHIFT`+`Space` | float, or back into the layout |
-| `SUPER`+drag | swap windows, or move one that floats. The right button resizes |
-| `SUPER`+`H` / `L` | narrower / wider |
-| `SUPER`+`I` / `D` | one more / one fewer window on the main side |
-| `ALT`+`S` | swap with the main window |
-| `SUPER`+`X` | minimize. Add `SHIFT` to bring it back |
-| `SUPER`+`N` | next layout: tile, scroller, monocle |
-| `SUPER`+`F` | monocle without the bar |
-| `SUPER`+`B` | hide the bar on this tag |
-| `ALT`+`F` | fullscreen |
-| `SUPER`+`A` | every window gets a letter: press it to go there |
-| `SUPER`+`W` | all tags at once, with windows you can drag between them |
-| ``SUPER``+`` ` `` | a hidden tag. Add `SHIFT` to put the window there |
-| `SUPER`+`1`...`9` | go to a tag. Add `SHIFT` to send the window there |
+| `SUPER`+`SHIFT`+`E` | control center |
+| `SUPER`+`V` | clipboard |
+| `SUPER`+`SHIFT`+`S` | screenshot |
+| `SUPER`+`SHIFT`+`C` | close |
+| `SUPER`+arrows | focus. With `SHIFT`, swap |
+| `SUPER`+`SHIFT`+`Space` | float |
+| `SUPER`+`N` | next layout |
+| `SUPER`+`CTRL`+`SHIFT`+`G` | small or big gaps |
+| `SUPER`+`1`...`9` | tag. With `SHIFT`, send the window there |
 | `SUPER`+`SHIFT`+`Backspace` | lock |
-| `SUPER`+`CTRL`+`SHIFT`+`R` | reload the config |
 | `SUPER`+`SHIFT`+`CTRL`+`Q` | log out |
 
 On the bar: left click opens a panel, right click opens the full app, and scrolling changes the tag, song, brightness or volume.
